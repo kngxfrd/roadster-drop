@@ -205,7 +205,7 @@ export function create(canvas, hooks = {}) {
     const p = new THREE.Mesh(new THREE.CylinderGeometry(.09, .12, 9, 8), poleM); p.position.set(x, 4.5, -7.2); p.castShadow = true; world.add(p);
     const arm = new THREE.Mesh(new THREE.BoxGeometry(.12, .12, 2.2), poleM); arm.position.set(x, 8.9, -6.2); world.add(arm);
     const l = new THREE.Mesh(new THREE.BoxGeometry(.5, .15, .9), lampM); l.position.set(x, 8.8, -5.2); world.add(l);
-    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.glow, color: '#ffd9a0', transparent: true, opacity: .45, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.glow, color: '#ffd9a0', transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false }));
     halo.scale.set(5, 5, 1); halo.position.set(x, 8.6, -5.2); world.add(halo);
   }
   // city skyline
@@ -312,7 +312,7 @@ export function create(canvas, hooks = {}) {
   const confG = new THREE.PlaneGeometry(.22, .5), confM = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, vertexColors: false });
   const conf = new THREE.InstancedMesh(confG, confM, 220); conf.instanceMatrix.setUsage(THREE.DynamicDrawUsage); conf.count = 0; scene.add(conf);
   const confData = [];
-  const cols = ['#22d6f2', '#f3e14a', '#2fd59a', '#ffffff', '#ff6bd6'].map(c => new THREE.Color(c));
+  const cols = ['#ffffff', '#ffffff', '#22d6f2', '#f3e14a', '#d4232b'].map(c => new THREE.Color(c));
   for (let i = 0; i < 220; i++) conf.setColorAt(i, cols[i % cols.length]);
 
   // audio
@@ -506,12 +506,12 @@ export function create(canvas, hooks = {}) {
     const p = st.phase;
     let tx = (p === 'drive' || p === 'ready') ? Math.min(st.x + 6, 2) : st.x;
     if (st.padX != null && (p === 'fly' || p === 'ended')) tx += Math.max(-3, Math.min(3, (st.padX - st.x) * .25));
-    const cy = Math.max(demo ? 8 : 11, Math.min(car.position.y, cfg.top + 1) * .62 + 4.5);
+    const cy = Math.max(demo ? 10 : 14, Math.min(car.position.y, cfg.top + 1) * .55 + 6);
     camX += (tx - camX) * Math.min(1, dt * 3.5); camY += (cy - camY) * Math.min(1, dt * 2.5);
-    const aspect = camera.aspect, dist = aspect > 1 ? (demo ? 44 : 30) : 36;
+    const aspect = camera.aspect, dist = demo ? (aspect > 1 ? 50 : 56) : (aspect > 1 ? 40 : 50);
     const sx = shake ? (Math.random() - .5) * shake : 0, sy = shake ? (Math.random() - .5) * shake : 0;
-    const wide = demo && aspect > 1.2;
-    camera.position.set(camX + 4 + sx, camY + (wide ? 3 : 5) + sy, dist); camera.lookAt(camX + 1, camY + (wide ? 2.5 : 0), 0);
+    const wide = demo;
+    camera.position.set(camX + 4 + sx, camY + (wide ? 2 : 5) + sy, dist); camera.lookAt(camX + 1, camY + (wide ? 1 : 1), 0);
     sun.position.set(camX + 14, 34, 20); sun.target.position.set(camX, 0, 0);
   }
 
@@ -519,7 +519,6 @@ export function create(canvas, hooks = {}) {
     const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h > 1 ? 34 : 42;
     // in the wide hero, push the action into the right half so the text on the left stays clear
-    if (demo && w / h > 1.2) camera.setViewOffset(w, h, -w * .3, 0, w, h); else camera.clearViewOffset();
     camera.updateProjectionMatrix();
   }
   const ro = new ResizeObserver(resize); ro.observe(canvas); resize();

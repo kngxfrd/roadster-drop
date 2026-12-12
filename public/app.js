@@ -54,6 +54,7 @@ $('#unlockForm').addEventListener('submit', async e => {
   finally { btn.disabled = false; }
 });
 $('#playBtn').addEventListener('click', showGame);
+for (const id of ['#heroPlay', '#navPlay']) $(id).addEventListener('click', e => { if (store.get('unlocked', false)) { e.preventDefault(); showGame(); } });
 
 // ---------- leaderboard ----------
 let period = 'all';
@@ -119,7 +120,7 @@ function onEnd(res) {
     stats.landings++; if (res.pad) stats.pads++;
     stats.bestLevel = Math.max(stats.bestLevel, res.level + 1);
     saveStats();
-    $('#lTitle').textContent = res.pad ? 'Bullseye landing!' : 'Soft landing!';
+    $('#lTitle').textContent = res.pad ? 'On the pad' : 'Soft landing';
     $('#lSub').textContent = `Level ${res.level} cleared at ${res.impact.toFixed(1)} m/s.`;
     const L = $('#lLines'); L.textContent = '';
     const add = (a, b, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; const x = document.createElement('span'); x.textContent = a; const y = document.createElement('span'); y.textContent = b; d.append(x, y); L.append(d); };
@@ -135,7 +136,7 @@ function onEnd(res) {
     const isBest = score > stats.best; stats.best = Math.max(stats.best, score); saveStats();
     $('#eSub').textContent = `Hit the road at ${res.impact.toFixed(1)} m/s on level ${res.level}.`;
     $('#eScore').textContent = score.toLocaleString();
-    $('#eBest').textContent = isBest && score > 0 ? 'New personal best!' : `Personal best: ${stats.best.toLocaleString()}`;
+    $('#eBest').textContent = isBest && score > 0 ? 'New personal best' : `Personal best: ${stats.best.toLocaleString()}`;
     $('#pName').value = store.get('name', '');
     $('#subNote').textContent = score > 0 ? '' : 'Land at least once to get on the leaderboard.';
     $('#subBtn').disabled = score <= 0; $('#subBtn').textContent = 'Submit score';
@@ -143,7 +144,7 @@ function onEnd(res) {
     $('#overEnd').classList.remove('hidden');
   }
   const fresh = unlockedSkins().filter(s => !before.includes(s));
-  if (fresh.length) toast(`New paint unlocked: ${SKINS[fresh[0]].name}! Open the Garage.`);
+  if (fresh.length) toast(`New paint unlocked: ${SKINS[fresh[0]].name}`);
 }
 let lastRun = null;
 
@@ -200,7 +201,7 @@ function renderPeek() {
     const c = document.createElement('figcaption'); c.textContent = un.includes(id) ? SKINS[id].name : rule;
     f.append(cv, c); box.append(f);
   }
-  const more = document.createElement('figure'); more.innerHTML = '<button class="btn ghost" style="width:100%;height:100%;min-height:70px">Open garage</button>';
+  const more = document.createElement('figure'); more.innerHTML = '<button class="btn quiet">Open garage</button>';
   more.querySelector('button').addEventListener('click', () => { renderGarage(); $('#dlgGarage').showModal(); }); box.append(more);
 }
 
@@ -213,17 +214,17 @@ $$('dialog').forEach(d => {
 let shareBlob = null;
 function makeCard() {
   const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
-  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0a0b14'); g.addColorStop(.6, '#2a1f45'); g.addColorStop(1, '#c4566a'); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  c.fillStyle = '#26292d'; c.fillRect(0, 900, W, 150); c.fillStyle = '#d9a52a'; c.fillRect(0, 908, W, 5); c.fillRect(0, 1036, W, 5);
-  c.fillStyle = '#e9e9e9'; for (let x = 40; x < W; x += 300) c.fillRect(x, 968, 200, 7);
-  const spr = carThumb(skin, 900, 450); c.drawImage(spr, (W - 900) / 2, 520);
-  c.fillStyle = '#eef3f6'; c.font = '900 60px Unbounded,Inter,sans-serif'; c.fillText('ROADSTER', 80, 150); c.fillStyle = '#22d6f2'; c.fillText('DROP', 80 + c.measureText('ROADSTER').width + 8, 150);
-  c.fillStyle = '#9aa4ad'; c.font = '700 40px Inter,sans-serif'; c.fillText('I scored', 80, 300);
-  c.fillStyle = '#f3e14a'; c.font = '900 170px Unbounded,Inter,sans-serif'; c.fillText(lastRun.score.toLocaleString(), 70, 480);
-  c.fillStyle = '#eef3f6'; c.font = '800 46px Inter,sans-serif';
-  c.fillText(`Level ${lastRun.level}${lastRun.rank ? '  ·  #' + lastRun.rank + ' worldwide' : ''}`, 80, 570);
-  c.fillStyle = '#9aa4ad'; c.font = '600 38px Inter,sans-serif'; c.fillText('Can you land it softer?', 80, 640);
-  c.fillStyle = '#22d6f2'; c.font = '800 44px Inter,sans-serif'; c.fillText(location.host, 80, 1200);
+  c.fillStyle = '#0b0b0e'; c.fillRect(0, 0, W, H);
+  const F = "Manrope,Inter,Arial,sans-serif";
+  c.fillStyle = '#d4232b'; c.fillRect(90, 96, 22, 22);
+  c.fillStyle = '#f2f1ee'; c.font = `700 40px ${F}`; c.fillText('Roadster Drop', 132, 120);
+  c.fillStyle = '#9b9ba3'; c.font = `500 38px ${F}`; c.fillText('I scored', 90, 290);
+  c.fillStyle = '#f2f1ee'; c.font = `700 190px ${F}`; c.fillText(lastRun.score.toLocaleString(), 80, 470);
+  c.font = `600 42px ${F}`; c.fillText(`Level ${lastRun.level}${lastRun.rank ? '   ·   #' + lastRun.rank + ' worldwide' : ''}`, 90, 550);
+  const spr = carThumb(skin, 900, 450); c.drawImage(spr, (W - 900) / 2, 640);
+  c.fillStyle = '#24242b'; c.fillRect(90, 1110, W - 180, 2);
+  c.fillStyle = '#9b9ba3'; c.font = `500 34px ${F}`; c.fillText('Can you land it softer?', 90, 1190);
+  c.fillStyle = '#f2f1ee'; c.font = `600 34px ${F}`; c.fillText(location.host, 90, 1245);
   return cv;
 }
 $('#shareBtn').addEventListener('click', () => {

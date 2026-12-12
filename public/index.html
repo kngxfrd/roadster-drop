@@ -3,225 +3,247 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Roadster Drop: land the car</title>
-<meta name="description" content="Send a roadster through a loop, drop it off a gantry and fire the thrusters to land it in one piece. Climb levels, beat the wind, top the leaderboard.">
-<meta property="og:title" content="Roadster Drop: can you land the car?">
-<meta property="og:description" content="Hold to brake. Touch down under 2 m/s. Climb the leaderboard.">
-<meta name="theme-color" content="#0a0b14">
+<title>Roadster Drop</title>
+<meta name="description" content="Send a roadster through a loop, drop it off a gantry and fire the thrusters to land it in one piece. Climb levels and top the leaderboard.">
+<meta property="og:title" content="Roadster Drop">
+<meta property="og:description" content="Through the loop. Off the gantry. Down under 2 m/s.">
+<meta name="theme-color" content="#0b0b0e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800;900&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"/vendor/three.module.min.js","three/addons/":"/vendor/addons/"}}</script>
 <style>
-:root{--bg:#0a0b14;--glass:rgba(255,255,255,.045);--edge:rgba(255,255,255,.09);--ink:#eef2fb;--mute:#9aa3bd;--cyan:#22d6f2;--yel:#f3e14a;--pink:#ff5c8a;--orange:#ff9a6b;--red:#ff5a4f;--disp:Unbounded,Inter,system-ui,sans-serif}
+:root{--bg:#0b0b0e;--s1:#121216;--s2:#18181d;--line:#24242b;--ink:#f2f1ee;--mute:#9b9ba3;--dim:#77777f;--red:#d4232b;--disp:Manrope,Inter,system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:80px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.05;letter-spacing:-.02em}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--disp);margin:0;font-weight:600;letter-spacing:-.02em;line-height:1.08}
+h2{font-size:32px}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
-a{color:inherit}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:14px;border:0;font-weight:800;text-decoration:none;transition:transform .15s,filter .15s}
-.btn:hover{transform:translateY(-1px)}
-.btn:focus-visible,input:focus-visible,.tab:focus-visible,.skin:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
-.primary{background:linear-gradient(135deg,#22d6f2,#5ef0c8);color:#05222a;box-shadow:0 8px 30px -8px rgba(34,214,242,.7)}
-.ghost{background:var(--glass);border:1px solid var(--edge);color:var(--ink);backdrop-filter:blur(10px)}
-.ghost:hover{border-color:rgba(255,255,255,.22)}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 26px;border-radius:8px;border:0;font-weight:600;font-size:15px;transition:background .15s,color .15s,border-color .15s}
+.primary{background:var(--ink);color:#111}.primary:hover{background:#fff}
+.quiet{background:transparent;color:var(--ink);border:1px solid #3a3a42}.quiet:hover{border-color:var(--ink)}
 .hidden{display:none!important}
-.glass{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid var(--edge);border-radius:22px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+.eyebrow{font-size:13px;font-weight:600;color:var(--mute)}
+@media(max-width:700px){.wrap{padding:0 20px}h2{font-size:26px}}
 </style>
 </head>
 <body>
 
-<!-- NAV -->
+<!-- HEADER -->
 <style>
-nav{position:fixed;top:12px;left:0;right:0;z-index:5;pointer-events:none}
-nav .bar{pointer-events:auto;max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 18px;border-radius:18px;background:rgba(10,11,20,.55);border:1px solid var(--edge);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);width:calc(100% - 24px)}
-.logo{font-family:var(--disp);font-weight:900;font-size:17px;margin-right:auto;text-decoration:none}
-.logo b{color:var(--cyan)}
-nav .lnk{color:var(--mute);text-decoration:none;font-weight:600;font-size:14px;padding:10px 12px;border-radius:10px}
-nav .lnk:hover{color:var(--ink)}
-nav .btn{min-height:42px;padding:0 16px;font-size:14px;border-radius:12px}
-@media(max-width:640px){nav .lnk{display:none}}
+.top{position:sticky;top:0;z-index:5;background:rgba(11,11,14,.94);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:8px;height:64px}
+.mark{font-family:var(--disp);font-weight:700;font-size:16px;letter-spacing:-.01em;margin-right:auto;display:flex;align-items:center;gap:10px}
+.mark i{width:10px;height:10px;background:var(--red);border-radius:2px}
+.top nav a{padding:8px 12px;font-size:14px;color:var(--mute);border-radius:6px}
+.top nav a:hover{color:var(--ink)}
+.top .btn{height:38px;padding:0 16px;font-size:14px;margin-left:8px}
+@media(max-width:700px){.top nav{display:none}}
 </style>
-<nav><div class="bar">
-  <a class="logo" href="#top">ROADSTER<b>DROP</b></a>
-  <a class="lnk" href="#board">Leaderboard</a>
-  <a class="lnk" href="#garage">Garage</a>
-</div></nav>
+<header class="top"><div class="wrap">
+  <a class="mark" href="#top"><i></i>Roadster Drop</a>
+  <nav aria-label="Sections"><a href="#how">How to play</a><a href="#board">Leaderboard</a><a href="#garage">Garage</a></nav>
+  <a class="btn primary" href="#unlock" id="navPlay">Play</a>
+</div></header>
 
 <!-- HERO -->
 <style>
-#top{position:relative;min-height:100svh;display:grid;align-items:end;overflow:hidden;isolation:isolate}
-#heroCv{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block}
-#top::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(90deg,rgba(10,11,20,.92) 0,rgba(10,11,20,.55) 40%,rgba(10,11,20,0) 66%),linear-gradient(0deg,var(--bg) 0,rgba(10,11,20,0) 26%)}
-.hero{display:grid;grid-template-columns:minmax(0,560px);gap:22px;padding-top:120px;padding-bottom:56px}
-.kick{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13px;color:var(--cyan);background:rgba(34,214,242,.1);border:1px solid rgba(34,214,242,.25);border-radius:999px;padding:6px 12px;width:max-content;max-width:100%}
-.kick i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan);animation:blink 1.4s infinite}
-@keyframes blink{50%{opacity:.3}}
-.hero h1{font-size:clamp(34px,5.6vw,68px);font-weight:900}
-.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--orange),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{font-size:17px;color:#c9d0e4;margin:0;max-width:500px}
-.unlock{padding:20px}
-.unlock h2{font-size:19px}
-.unlock p{margin:6px 0 14px;color:var(--mute);font-size:15px}
-.row{display:flex;gap:10px;flex-wrap:wrap}
-.field{flex:1 1 240px;min-height:50px;border-radius:14px;border:1px solid var(--edge);background:rgba(5,6,12,.6);padding:0 14px;font-size:16px}
-.err{color:var(--red);font-size:14px;margin-top:10px;min-height:1em}
-.plats{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--mute)}
-.plats span{border:1px solid var(--edge);border-radius:999px;padding:3px 10px}
-.hstats{display:flex;gap:30px}
-.hstats div{font-size:13px;color:var(--mute)}
-.hstats b{display:block;font-family:var(--disp);font-size:24px;color:var(--ink)}
-@media(max-width:760px){
-  #top{min-height:auto;padding-top:52vh}
-  #heroCv{height:60vh}
-  #top::after{background:linear-gradient(0deg,var(--bg) 0,var(--bg) 42%,rgba(10,11,20,0) 64%)}
-  .hero{padding-top:0;padding-bottom:40px}
-}
+#top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:calc(100svh - 64px);max-height:900px;border-bottom:1px solid var(--line)}
+.intro{display:flex;flex-direction:column;justify-content:center;gap:24px;padding:56px 56px 56px max(32px,calc((100vw - 1200px)/2 + 32px))}
+.intro h1{font-size:clamp(34px,3.3vw,50px)}
+.intro .lead{margin:0;font-size:17px;color:#c6c5c1;max-width:440px}
+.stage{position:relative;background:#0e0f1a url(/img/hero.jpg) center/cover;border-left:1px solid var(--line)}
+#heroCv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.caption{position:absolute;left:20px;bottom:18px;font-size:12px;color:#d6d6d6;background:rgba(11,11,14,.8);padding:6px 10px;border-radius:6px}
+.facts{display:flex;gap:36px;margin:0;padding:22px 0 0;border-top:1px solid var(--line)}
+.facts div{display:flex;flex-direction:column-reverse}
+.facts dd{margin:0;font-family:var(--disp);font-size:24px;font-weight:600}
+.facts dt{font-size:13px;color:var(--dim)}
+@media(max-width:900px){#top{grid-template-columns:minmax(0,1fr);max-height:none}.stage{order:-1;height:58vh;border-left:0;border-bottom:1px solid var(--line)}.intro{padding:40px 20px 48px}.facts{gap:24px}}
 </style>
-<header id="top">
-  <canvas id="heroCv" aria-hidden="true"></canvas>
-  <div class="wrap hero">
-    <span class="kick"><i></i>Live: the roadster on screen is landing itself</span>
-    <h1>Send it through the loop. <em>Land it in one piece.</em></h1>
-    <p class="lead">The roadster rides the loop and barrel-rolls off the gantry. Hold to fire the thrusters and touch the road under 2&nbsp;m/s. Each soft landing raises the drop, cuts your gas and adds wind.</p>
-    <div class="glass unlock" id="unlockBox">
-      <h2>Unlock the game</h2>
-      <p>Paste the link to the post where you saw Roadster Drop.</p>
-      <form class="row" id="unlockForm" novalidate>
-        <input class="field" id="postUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://www.tiktok.com/@…/video/…" aria-label="Post link">
-        <button class="btn primary" type="submit">Unlock &amp; play</button>
+<section id="top">
+  <div class="intro">
+    <h1>Through the loop. Off the gantry. Down under 2&nbsp;m/s.</h1>
+    <p class="lead">Roadster Drop is a one-button landing game. Hold to fire the thrusters, let go to coast, and set the car down softly. Every landing makes the next drop higher.</p>
+    <div class="row" style="display:flex;gap:12px;flex-wrap:wrap">
+      <a class="btn primary" href="#unlock" id="heroPlay">Play now</a>
+      <a class="btn quiet" href="#how">How it works</a>
+    </div>
+    <dl class="facts">
+      <div><dt>Opening drop</dt><dd>17.5 m</dd></div>
+      <div><dt>Safe touchdown</dt><dd>2.0 m/s</dd></div>
+      <div><dt>Crashes allowed</dt><dd>None</dd></div>
+    </dl>
+  </div>
+  <div class="stage">
+    <canvas id="heroCv" aria-hidden="true"></canvas>
+    <span class="caption">Real gameplay, landing itself</span>
+  </div>
+</section>
+
+<!-- UNLOCK -->
+<style>
+#unlock{padding:88px 0;border-bottom:1px solid var(--line)}
+#unlock .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:center}
+#unlock p.s{margin:10px 0 0;color:var(--mute);max-width:420px}
+.ufrm{display:flex;gap:10px;flex-wrap:wrap}
+.field{flex:1 1 280px;height:48px;padding:0 14px;border-radius:8px;border:1px solid #33333b;background:var(--s1);font-size:16px}
+.field::placeholder{color:#6b6b73}
+.field:focus{border-color:var(--ink);outline:0}
+.err{color:#ff7a70;font-size:14px;margin-top:10px;min-height:1em}
+.fine{margin:6px 0 0;font-size:13px;color:var(--dim)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:900px){#unlock .wrap{grid-template-columns:minmax(0,1fr);gap:20px}#unlock{padding:64px 0}}
+</style>
+<section id="unlock">
+  <div class="wrap" id="unlockBox">
+    <div><h2>Unlock the game</h2><p class="s">Paste the link to the post where you saw Roadster Drop. That's all it takes.</p></div>
+    <div>
+      <form class="ufrm" id="unlockForm" novalidate>
+        <label for="postUrl" class="sr">Post link</label>
+        <input class="field" id="postUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://www.tiktok.com/@…/video/…">
+        <button class="btn primary" type="submit">Unlock and play</button>
       </form>
       <div class="err" id="unlockErr" role="alert"></div>
-      <div class="plats"><span>TikTok</span><span>Instagram</span><span>X</span><span>YouTube Shorts</span><span>Facebook</span><span>Snapchat</span></div>
+      <p class="fine">Works with links from TikTok, Instagram, X, YouTube Shorts, Facebook and Snapchat.</p>
     </div>
-    <div class="glass unlock hidden" id="playBox">
-      <h2>You're in.</h2>
-      <p id="bestLine">Beat your best and climb the board.</p>
-      <div class="row"><button class="btn primary" id="playBtn">Play now</button><button class="btn ghost" data-garage>Garage</button></div>
-    </div>
-    <div class="hstats"><div><b id="stPlayers">–</b>players</div><div><b id="stRuns">–</b>runs on the board</div></div>
   </div>
-</header>
+  <div class="wrap hidden" id="playBox">
+    <div><h2>You're in</h2><p class="s" id="bestLine">Beat your best and climb the board.</p></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" id="playBtn">Play now</button><button class="btn quiet" data-garage>Open garage</button></div>
+  </div>
+</section>
 
-<!-- BENTO -->
+<!-- HOW + SCORING -->
 <style>
-.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;padding-top:24px;padding-bottom:64px}
-.tile{padding:22px}
-.tile h2{font-size:21px}
-.tile .sub{color:var(--mute);font-size:15px;margin:6px 0 0}
-.t-board{grid-column:span 7;grid-row:span 2}
-.t-how,.t-score{grid-column:span 5}
-.t-garage{grid-column:1/-1}
-@media(max-width:900px){.bento>*{grid-column:1/-1!important;grid-row:auto!important}}
-.tabs{display:flex;gap:6px;margin:16px 0 8px}
-.tab{border:1px solid var(--edge);background:none;color:var(--mute);border-radius:999px;min-height:40px;padding:0 16px;font-weight:700}
-.tab[aria-selected=true]{background:var(--ink);color:#0a0b14;border-color:var(--ink)}
-ol.lb{list-style:none;margin:0;padding:0}
-ol.lb li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 6px;border-top:1px solid var(--edge)}
-ol.lb .rk{font-family:var(--disp);font-weight:900;color:var(--mute);text-align:center;font-size:15px}
-ol.lb li:nth-child(1) .rk{color:var(--yel);text-shadow:0 0 14px rgba(243,225,74,.6)}ol.lb li:nth-child(2) .rk{color:#dfe5ee}ol.lb li:nth-child(3) .rk{color:#e0a26a}
-ol.lb .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-ol.lb .nm small{display:block;color:var(--mute);font-weight:500}
-ol.lb .sc{font-family:var(--disp);font-weight:800;font-size:16px}
-ol.lb li.me{background:rgba(34,214,242,.07);border-radius:12px}
-ol.lb li.empty{display:block;color:var(--mute);padding:18px 6px}
-.steps{display:grid;gap:12px;margin:16px 0 0;padding:0;list-style:none;counter-reset:s}
-.steps li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;color:#cdd4e6}
-.steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(34,214,242,.12);color:var(--cyan);font-family:var(--disp);font-weight:800}
-.steps b{color:var(--ink)}
-.bars{display:grid;gap:10px;margin-top:16px}
-.bars div{display:grid;grid-template-columns:90px minmax(0,1fr) 42px;gap:10px;align-items:center;font-size:14px;color:var(--mute)}
-.bars i{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--cyan),#5ef0c8)}
-.bars .pad i{background:linear-gradient(90deg,var(--yel),var(--orange))}
-.bars .mult span{color:var(--ink);font-weight:700}
-.peek{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:16px}
-.peek figure{margin:0;border:1px solid var(--edge);border-radius:14px;padding:8px;background:rgba(0,0,0,.25);text-align:center}
-.peek canvas{width:100%;height:auto;display:block}
-.peek figcaption{font-size:12px;color:var(--mute);margin-top:2px}
-.peek figure.lock canvas{filter:grayscale(1) brightness(.45)}
-@media(max-width:520px){.peek{grid-template-columns:repeat(2,minmax(0,1fr))}}
-footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:24px;padding-bottom:40px}
+#how{padding:96px 0;border-bottom:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:40px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.steps li{padding:28px 28px 0 0}
+.steps li+li{padding-left:28px;border-left:1px solid var(--line)}
+.steps .n{font-family:var(--disp);font-size:14px;font-weight:600;color:var(--red)}
+.steps h3{font-size:20px;margin-top:10px}
+.steps p{margin:8px 0 0;color:var(--mute)}
+.spec{margin:56px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:40px}
+.spec div{padding:18px 0;border-top:1px solid var(--line)}
+.spec dt{font-size:13px;color:var(--dim)}
+.spec dd{margin:2px 0 0;font-family:var(--disp);font-size:20px;font-weight:600}
+@media(max-width:800px){.steps{grid-template-columns:minmax(0,1fr)}.steps li+li{padding-left:0;border-left:0;border-top:1px solid var(--line)}.steps li{padding:22px 0}.spec{grid-template-columns:repeat(2,minmax(0,1fr))}#how{padding:64px 0}}
 </style>
-<main class="wrap bento" id="board">
-  <section class="glass tile t-board" aria-labelledby="lbT">
-    <h2 id="lbT">Leaderboard</h2>
-    <p class="sub">Best run per player. One crash ends a run.</p>
-    <div class="tabs" role="tablist">
+<section id="how"><div class="wrap">
+  <div class="eyebrow">How to play</div>
+  <h2 style="margin-top:8px;max-width:640px">One button. A long way down.</h2>
+  <ol class="steps">
+    <li><div class="n">01</div><h3>Launch</h3><p>Tap once. The roadster runs the loop, rides the gantry upside down and rolls upright as it drops.</p></li>
+    <li><div class="n">02</div><h3>Brake</h3><p>Hold anywhere to fire the thrusters. They slow the fall but burn through the tank fast.</p></li>
+    <li><div class="n">03</div><h3>Land</h3><p>Touch the road under 2.0 m/s and the car survives. Hit the pad for a bonus, then go higher.</p></li>
+  </ol>
+  <dl class="spec" aria-label="Points per landing">
+    <div><dt>Landing</dt><dd>500</dd></div>
+    <div><dt>Softness</dt><dd>Up to 600</dd></div>
+    <div><dt>Gas left</dt><dd>Up to 600</dd></div>
+    <div><dt>Landing pad (level 2+)</dt><dd>Up to 700</dd></div>
+    <div><dt>Combo</dt><dd>+0.25× per level</dd></div>
+    <div><dt>Wind</dt><dd>From level 3</dd></div>
+  </dl>
+</div></section>
+
+<!-- LEADERBOARD -->
+<style>
+#board{padding:96px 0;border-bottom:1px solid var(--line)}
+.bhead{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.tabs{display:flex;gap:2px;border:1px solid var(--line);border-radius:8px;padding:3px}
+.tab{height:34px;padding:0 14px;border:0;border-radius:6px;background:transparent;color:var(--mute);font-size:14px;font-weight:500}
+.tab[aria-selected=true]{background:var(--s2);color:var(--ink)}
+.stats{display:flex;gap:28px;color:var(--dim);font-size:13px;margin-top:10px}
+.stats b{color:var(--ink);font-weight:600}
+ol.lb{list-style:none;margin:28px 0 0;padding:0;border-top:1px solid var(--line)}
+ol.lb li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 4px;border-bottom:1px solid var(--line)}
+ol.lb .rk{font-family:var(--disp);font-weight:600;color:var(--dim)}
+ol.lb li:first-child .rk{color:var(--ink)}
+ol.lb .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ol.lb .nm small{display:block;color:var(--dim);font-weight:400;font-size:13px}
+ol.lb .sc{font-family:var(--disp);font-weight:600;font-size:17px}
+ol.lb li.me .nm{color:#fff}
+ol.lb li.empty{display:block;color:var(--mute);padding:36px 4px;text-align:center}
+</style>
+<section id="board"><div class="wrap">
+  <div class="bhead">
+    <div><div class="eyebrow">Leaderboard</div><h2 style="margin-top:8px">Best runs</h2>
+      <div class="stats"><span><b id="stPlayers">–</b> players</span><span><b id="stRuns">–</b> runs submitted</span></div></div>
+    <div class="tabs" role="tablist" aria-label="Period">
       <button class="tab" role="tab" aria-selected="true" data-period="all">All time</button>
       <button class="tab" role="tab" aria-selected="false" data-period="week">This week</button>
     </div>
-    <ol class="lb" id="lb"><li class="empty">Loading…</li></ol>
-  </section>
-  <section class="glass tile t-how" aria-labelledby="howT">
-    <h2 id="howT">How to play</h2>
-    <ol class="steps">
-      <li><span><b>Tap to launch.</b> The roadster runs the loop and rolls off the gantry.</span></li>
-      <li><span><b>Hold to fire thrusters.</b> They slow your fall but burn gas fast.</span></li>
-      <li><span><b>Touch down under 2.0 m/s</b>, ideally on the pad. Then go higher.</span></li>
-    </ol>
-  </section>
-  <section class="glass tile t-score" aria-labelledby="scT">
-    <h2 id="scT">Scoring</h2>
-    <div class="bars" aria-label="Points available per landing">
-      <div>Landing<i style="width:42%"></i>500</div>
-      <div>Softness<i style="width:50%"></i>600</div>
-      <div>Gas left<i style="width:50%"></i>600</div>
-      <div class="pad">Pad bonus<i style="width:58%"></i>700</div>
-      <div class="mult">Combo<span>+×0.25 every level</span></div>
-    </div>
-  </section>
-  <section class="glass tile t-garage" id="garage" aria-labelledby="gaT">
-    <h2 id="gaT">Garage</h2>
-    <p class="sub">Seven paint jobs. Unlock them by landing well.</p>
-    <div class="peek" id="garagePeek"></div>
-  </section>
-</main>
+  </div>
+  <ol class="lb" id="lb"><li class="empty">Loading…</li></ol>
+</div></section>
+
+<!-- GARAGE -->
+<style>
+#garage{padding:96px 0}
+.peek{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:36px}
+.peek figure{margin:0;background:var(--s1);border:1px solid var(--line);border-radius:10px;padding:14px 12px 12px}
+.peek canvas{width:100%;height:auto;display:block}
+.peek figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+.peek figure.lock canvas{opacity:.28;filter:grayscale(1)}
+.peek figure:last-child{display:grid;place-items:center}
+.peek figure:last-child .btn{width:100%}
+@media(max-width:700px){.peek{grid-template-columns:repeat(2,minmax(0,1fr))}#garage{padding:64px 0}}
+footer{border-top:1px solid var(--line);color:var(--dim);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:28px;padding-bottom:36px}
+footer a:hover{color:var(--ink)}
+</style>
+<section id="garage"><div class="wrap">
+  <div class="eyebrow">Garage</div>
+  <h2 style="margin-top:8px">Seven paints. Earn them on the road.</h2>
+  <div class="peek" id="garagePeek"></div>
+</div></section>
 <footer><div class="wrap">
-  <span>Roadster Drop, built by <a href="https://github.com/kngxfrd">@kngxfrd</a></span>
-  <span>3D rendering by <a href="https://threejs.org">three.js</a></span>
+  <span>Roadster Drop © 2026</span>
+  <a href="https://github.com/kngxfrd">Built by @kngxfrd</a>
 </div></footer>
 
 <!-- GAME -->
 <style>
-#game{position:fixed;inset:0;background:#05060b;display:grid;place-items:center;z-index:10}
+#game{position:fixed;inset:0;background:#000;display:grid;place-items:center;z-index:10}
 #gwrap{position:relative;height:100dvh;aspect-ratio:9/16;max-width:100vw;overflow:hidden}
 #gcv{display:block;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}
 #bgImg,#bgVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.rd-hud{position:absolute;left:5%;right:5%;top:max(14px,env(safe-area-inset-top));bottom:0;pointer-events:none;color:#eef3f6}
-.rd-chip,.rd-panel{background:rgba(14,16,24,.72);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:12px}
-.rd-chip{display:flex;gap:12px;align-items:center;padding:8px 14px;font-weight:800;font-size:13px;margin-bottom:8px}
-.rd-lvl{color:var(--yel)}.rd-score{margin-left:auto;font-family:var(--disp);font-size:12px}
+.rd-hud{position:absolute;left:5%;right:5%;top:max(14px,env(safe-area-inset-top));bottom:0;pointer-events:none}
+.rd-chip,.rd-panel{background:rgba(16,16,20,.88);border:1px solid rgba(255,255,255,.08);border-radius:8px}
+.rd-chip{display:flex;gap:14px;align-items:center;padding:8px 14px;font-weight:600;font-size:12.5px;margin-bottom:6px;color:#d9d9de}
+.rd-lvl{color:#fff}.rd-score{margin-left:auto;color:#fff}
 .rd-panel{padding:12px 14px}
-.rd-row{display:flex;gap:16px;font-size:15px}
-.rd-bar{position:relative;height:9px;border-radius:5px;background:#1e2b33;margin:10px 0 8px;overflow:hidden}
-.rd-bar i{position:absolute;top:0;bottom:0;left:0;background:linear-gradient(90deg,#22d6f2,#5ef0c8);border-radius:5px}
-.rd-bar i.low{background:var(--red)}
+.rd-row{display:flex;gap:16px;font-size:14.5px;font-weight:600}
+.rd-bar{position:relative;height:6px;border-radius:3px;background:#2a2b31;margin:10px 0 8px;overflow:hidden}
+.rd-bar i{position:absolute;top:0;bottom:0;left:0;background:#22d6f2;border-radius:3px}
+.rd-bar i.low{background:#ff5a4f}
 .rd-bar s{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.35)}
-.rd-sub{font-size:12px;font-weight:600;color:#dfe5e9;white-space:pre;overflow:hidden;text-overflow:ellipsis}
-.rd-prompt{display:none;position:absolute;left:0;right:0;top:56%;text-align:center;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.rd-sub{font-size:12px;font-weight:500;color:#c9c9cf;white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.rd-prompt{display:none;position:absolute;left:0;right:0;top:58%;text-align:center;text-shadow:0 1px 10px rgba(0,0,0,.85)}
 .rd-hud.ready .rd-prompt{display:grid;gap:4px}
-.rd-prompt b{font-family:var(--disp);font-size:22px;animation:blink 1.2s infinite}
-.rd-prompt span{font-size:13px;font-weight:600}
+.rd-prompt b{font-family:var(--disp);font-size:20px;font-weight:700;letter-spacing:.06em}
+.rd-prompt span{font-size:13px;color:#e4e4e8}
 .gbar{position:absolute;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 10px}
-.gbar button,.gbar label{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(14,16,24,.65);color:#fff;font:700 13px Inter,sans-serif;display:inline-flex;align-items:center;cursor:pointer;backdrop-filter:blur(8px)}
-.over{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(5,6,11,.45);z-index:2}
-.sheet{width:min(420px,100%);padding:22px;background:rgba(16,18,31,.88)}
-.sheet h3{font-size:23px;font-weight:900}
+.gbar button,.gbar label{height:38px;padding:0 14px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:rgba(16,16,20,.85);color:#fff;font-weight:500;font-size:13px;display:inline-flex;align-items:center;cursor:pointer}
+.over{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.5);z-index:2}
+.sheet{width:min(400px,100%);padding:24px;background:var(--s1);border:1px solid var(--line);border-radius:12px}
+.sheet h3{font-size:22px}
 .sheet .sub{color:var(--mute);margin:6px 0 12px}
 .lines{display:grid;gap:6px;margin:10px 0 16px;font-size:15px}
-.lines div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--edge);padding-bottom:6px}
-.lines .tot{font-family:var(--disp);font-size:19px;font-weight:900;border:0;color:var(--cyan)}
-.big{font-family:var(--disp);font-weight:900;font-size:50px;line-height:1;color:var(--yel);margin:8px 0;text-shadow:0 0 30px rgba(243,225,74,.35)}
-.sheet .row{margin-top:10px}
+.lines div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:6px}
+.lines .tot{font-family:var(--disp);font-size:18px;font-weight:700;border:0}
+.big{font-family:var(--disp);font-weight:700;font-size:48px;line-height:1;margin:8px 0}
+.sheet .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
 .sheet .row .btn{flex:1 1 140px}
 .note{font-size:13px;color:var(--mute);margin-top:10px;min-height:1em}
-.unlockToast{position:absolute;top:150px;left:50%;transform:translateX(-50%);background:var(--yel);color:#111;font-weight:800;padding:10px 16px;border-radius:999px;font-size:14px;white-space:nowrap;animation:pop 2.6s forwards;z-index:3}
-@keyframes pop{0%{opacity:0;transform:translate(-50%,-10px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.unlockToast{position:absolute;top:140px;left:50%;transform:translateX(-50%);background:var(--ink);color:#111;font-weight:600;padding:9px 14px;border-radius:8px;font-size:14px;white-space:nowrap;animation:pop 2.6s forwards;z-index:3}
+@keyframes pop{0%{opacity:0}10%,85%{opacity:1}100%{opacity:0}}
 </style>
 <section id="game" class="hidden" aria-label="Roadster Drop game">
   <div id="gwrap">
@@ -233,12 +255,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
       <button id="muteBtn">Sound on</button>
       <label for="bgFile">Background</label><input id="bgFile" type="file" accept="image/*,video/*" hidden>
     </div>
-    <div class="over hidden" id="overLand"><div class="glass sheet">
-      <h3 id="lTitle">Soft landing!</h3><div class="sub" id="lSub"></div>
+    <div class="over hidden" id="overLand"><div class="sheet">
+      <h3 id="lTitle">Soft landing</h3><div class="sub" id="lSub"></div>
       <div class="lines" id="lLines"></div>
       <div class="row"><button class="btn primary" id="nextBtn">Next drop</button></div>
     </div></div>
-    <div class="over hidden" id="overEnd"><div class="glass sheet">
+    <div class="over hidden" id="overEnd"><div class="sheet">
       <h3>Car destroyed</h3><div class="sub" id="eSub"></div>
       <div class="big" id="eScore">0</div>
       <div class="sub" id="eBest"></div>
@@ -248,29 +270,29 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
       </form>
       <div class="note" id="subNote" role="status"></div>
       <div class="row">
-        <button class="btn ghost" id="shareBtn">Share card</button>
+        <button class="btn quiet" id="shareBtn">Share card</button>
         <button class="btn primary" id="againBtn">Play again</button>
       </div>
-      <div class="row"><button class="btn ghost" id="homeBtn" style="flex:1">Home &amp; leaderboard</button></div>
+      <div class="row"><button class="btn quiet" id="homeBtn">Home and leaderboard</button></div>
     </div></div>
   </div>
 </section>
 
-<!-- MODALS -->
+<!-- DIALOGS -->
 <style>
-dialog{border:1px solid var(--edge);border-radius:22px;background:rgba(16,18,31,.97);color:var(--ink);padding:22px;width:min(480px,calc(100vw - 24px));max-height:90dvh}
-dialog::backdrop{background:rgba(3,4,8,.7);backdrop-filter:blur(4px)}
-dialog h3{font-size:21px;font-weight:900}
-.x{float:right;background:none;border:0;color:var(--mute);font-size:28px;line-height:1;min-width:44px;min-height:44px;margin:-10px -10px 0 0}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--s1);color:var(--ink);padding:24px;width:min(480px,calc(100vw - 24px));max-height:90dvh}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+dialog h3{font-size:21px}
+.x{float:right;background:none;border:0;color:var(--mute);font-size:26px;line-height:1;min-width:44px;min-height:44px;margin:-10px -10px 0 0}
 .skins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
-.skin{border:2px solid var(--edge);border-radius:16px;padding:10px;background:rgba(0,0,0,.25);text-align:left}
+.skin{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);text-align:left}
 .skin canvas{width:100%;height:auto;display:block}
-.skin b{display:block;font-size:15px;margin-top:4px}
-.skin small{color:var(--mute);font-size:12px}
-.skin[aria-pressed=true]{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(34,214,242,.15)}
+.skin b{display:block;font-size:14px;font-weight:600;margin-top:4px}
+.skin small{color:var(--dim);font-size:12px}
+.skin[aria-pressed=true]{border-color:var(--ink)}
 .skin:disabled{cursor:not-allowed}
-.skin:disabled canvas{filter:grayscale(1) brightness(.45)}
-.sharePrev{width:100%;border-radius:14px;margin-top:12px;display:block}
+.skin:disabled canvas{opacity:.28;filter:grayscale(1)}
+.sharePrev{width:100%;border-radius:8px;margin-top:12px;display:block}
 </style>
 <dialog id="dlgGarage" aria-labelledby="gTitle">
   <button class="x" data-close aria-label="Close">×</button>
@@ -282,9 +304,9 @@ dialog h3{font-size:21px;font-weight:900}
   <button class="x" data-close aria-label="Close">×</button>
   <h3 id="sTitle">Share your run</h3>
   <img class="sharePrev" id="sharePrev" alt="Your Roadster Drop score card">
-  <div class="row" style="margin-top:12px">
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
     <button class="btn primary" id="shareNative" style="flex:1">Share</button>
-    <a class="btn ghost" id="shareDl" download="roadster-drop-score.png" style="flex:1">Download</a>
+    <a class="btn quiet" id="shareDl" download="roadster-drop-score.png" style="flex:1">Download</a>
   </div>
   <div class="note" id="shareNote"></div>
 </dialog>
