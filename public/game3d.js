@@ -508,10 +508,10 @@ export function create(canvas, hooks = {}) {
     if (st.padX != null && (p === 'fly' || p === 'ended')) tx += Math.max(-3, Math.min(3, (st.padX - st.x) * .25));
     const cy = Math.max(demo ? 8 : 11, Math.min(car.position.y, cfg.top + 1) * .62 + 4.5);
     camX += (tx - camX) * Math.min(1, dt * 3.5); camY += (cy - camY) * Math.min(1, dt * 2.5);
-    const aspect = camera.aspect, dist = aspect > 1 ? (demo ? 50 : 30) : (demo ? 58 : 36);
+    const aspect = camera.aspect, dist = aspect > 1 ? (demo ? 44 : 30) : 36;
     const sx = shake ? (Math.random() - .5) * shake : 0, sy = shake ? (Math.random() - .5) * shake : 0;
-    const wide = demo;
-    camera.position.set(camX + 4 + sx, camY + (wide ? 3 : 5) + sy, dist); camera.lookAt(camX + 1, camY + (wide ? 6 : 0), 0);
+    const wide = demo && aspect > 1.2;
+    camera.position.set(camX + 4 + sx, camY + (wide ? 3 : 5) + sy, dist); camera.lookAt(camX + 1, camY + (wide ? 2.5 : 0), 0);
     sun.position.set(camX + 14, 34, 20); sun.target.position.set(camX, 0, 0);
   }
 
@@ -519,7 +519,7 @@ export function create(canvas, hooks = {}) {
     const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h > 1 ? 34 : 42;
     // in the wide hero, push the action into the right half so the text on the left stays clear
-    camera.clearViewOffset();
+    if (demo && w / h > 1.2) camera.setViewOffset(w, h, -w * .3, 0, w, h); else camera.clearViewOffset();
     camera.updateProjectionMatrix();
   }
   const ro = new ResizeObserver(resize); ro.observe(canvas); resize();

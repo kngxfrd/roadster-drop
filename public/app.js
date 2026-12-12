@@ -54,32 +54,30 @@ $('#unlockForm').addEventListener('submit', async e => {
   finally { btn.disabled = false; }
 });
 $('#playBtn').addEventListener('click', showGame);
-$('#heroPlay').addEventListener('click', e => { if (store.get('unlocked', false)) { e.preventDefault(); showGame(); } });
 
 // ---------- leaderboard ----------
 let period = 'all';
 async function loadBoard() {
-  const tb = $('#lb');
-  const msg = t => { tb.textContent = ''; const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 5; td.className = 'empty'; td.textContent = t; tr.append(td); tb.append(tr); };
+  const ol = $('#lb');
   try {
     const rows = await (await fetch('/api/leaderboard?period=' + period)).json();
-    if (!rows.length) { msg(`No runs yet ${period === 'week' ? 'this week' : 'on the board'}. The first soft landing takes the top spot.`); return; }
-    tb.textContent = '';
+    ol.textContent = '';
+    if (!rows.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'No scores yet. Be the first on the board.'; ol.append(li); return; }
     const me = (store.get('name', '') || '').toLowerCase();
     rows.forEach((r, i) => {
-      const tr = document.createElement('tr'); if (r.name.toLowerCase() === me) tr.className = 'me';
-      [String(i + 1), r.name, 'Level ' + r.level, (SKINS[r.skin] || SKINS.white).name, Number(r.score).toLocaleString()].forEach((v, j) => {
-        const td = document.createElement('td'); td.textContent = v; if (j === 4) td.className = 'num'; tr.append(td);
-      });
-      tb.append(tr);
+      const li = document.createElement('li'); if (r.name.toLowerCase() === me) li.className = 'me';
+      const rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = i + 1;
+      const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = r.name;
+      const sm = document.createElement('small'); sm.textContent = `Level ${r.level} · ${(SKINS[r.skin] || SKINS.white).name}`; nm.append(sm);
+      const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = Number(r.score).toLocaleString();
+      li.append(rk, nm, sc); ol.append(li);
     });
-  } catch (e) { msg('Leaderboard unavailable right now.'); }
+  } catch (e) { ol.innerHTML = '<li class="empty">Leaderboard unavailable right now.</li>'; }
 }
 $$('.tab').forEach(t => t.addEventListener('click', () => {
   period = t.dataset.period; $$('.tab').forEach(x => x.setAttribute('aria-selected', x === t)); loadBoard();
 }));
 async function loadStats() {
-  if (!$('#stPlayers')) return;
   try { const s = await (await fetch('/api/stats')).json(); $('#stPlayers').textContent = (s.players || 0).toLocaleString(); $('#stRuns').textContent = (s.runs || 0).toLocaleString(); } catch (e) {}
 }
 
@@ -121,7 +119,7 @@ function onEnd(res) {
     stats.landings++; if (res.pad) stats.pads++;
     stats.bestLevel = Math.max(stats.bestLevel, res.level + 1);
     saveStats();
-    $('#lTitle').textContent = res.pad ? 'On the pad' : 'Soft landing';
+    $('#lTitle').textContent = res.pad ? 'Bullseye landing!' : 'Soft landing!';
     $('#lSub').textContent = `Level ${res.level} cleared at ${res.impact.toFixed(1)} m/s.`;
     const L = $('#lLines'); L.textContent = '';
     const add = (a, b, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; const x = document.createElement('span'); x.textContent = a; const y = document.createElement('span'); y.textContent = b; d.append(x, y); L.append(d); };
@@ -189,30 +187,21 @@ function renderGarage() {
     const n = document.createElement('b'); n.textContent = SKINS[id].name;
     const s = document.createElement('small'); s.textContent = ok ? (id === skin ? 'Equipped' : 'Tap to equip') : 'Locked: ' + rule;
     b.append(cv, n, s);
-    b.addEventListener('click', () => { skin = id; peekSel = null; store.set('skin', id); if (engine) engine.setSkin(id); if (hero) hero.setSkin(id); renderGarage(); renderPeek(); });
+    b.addEventListener('click', () => { skin = id; store.set('skin', id); if (engine) engine.setSkin(id); if (hero) hero.setSkin(id); renderGarage(); renderPeek(); });
     box.append(b);
   }
 }
 $$('[data-garage]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); renderGarage(); $('#dlgGarage').showModal(); }));
-const SWATCH = { white: '#f4f6f8', black: '#15171b', red: '#cc0000', blue: '#1f6fd0', gold: '#c99a1e', neon: '#20d68c', chrome: '#9aa3ad' };
-let peekSel = null;
 function renderPeek() {
   const box = $('#garagePeek'); if (!box) return; box.textContent = ''; const un = unlockedSkins();
-  const sel = peekSel || skin;
-  for (const [id, rule] of SKIN_RULES) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'swatch';
-    b.setAttribute('aria-label', SKINS[id].name + (un.includes(id) ? '' : ' (locked)')); b.setAttribute('aria-pressed', id === sel);
-    const d = document.createElement('span'); d.style.background = SWATCH[id]; if (!un.includes(id)) d.className = 'locked'; b.append(d);
-    b.addEventListener('click', () => {
-      peekSel = id;
-      if (un.includes(id)) { skin = id; store.set('skin', id); if (engine) engine.setSkin(id); if (hero) hero.setSkin(id); }
-      renderPeek();
-    });
-    box.append(b);
+  for (const [id, rule] of SKIN_RULES.slice(0, 8)) {
+    const f = document.createElement('figure'); if (!un.includes(id)) f.className = 'lock';
+    const spr = carThumb(id), cv = document.createElement('canvas'); cv.width = spr.width; cv.height = spr.height; cv.getContext('2d').drawImage(spr, 0, 0);
+    const c = document.createElement('figcaption'); c.textContent = un.includes(id) ? SKINS[id].name : rule;
+    f.append(cv, c); box.append(f);
   }
-  const rule = SKIN_RULES.find(r => r[0] === sel);
-  $('#paintName').textContent = SKINS[sel].name;
-  $('#paintRule').textContent = un.includes(sel) ? (sel === skin ? 'Equipped' : 'Unlocked') : 'Locked. Unlock: ' + rule[1].toLowerCase();
+  const more = document.createElement('figure'); more.innerHTML = '<button class="btn ghost" style="width:100%;height:100%;min-height:70px">Open garage</button>';
+  more.querySelector('button').addEventListener('click', () => { renderGarage(); $('#dlgGarage').showModal(); }); box.append(more);
 }
 
 $$('dialog').forEach(d => {
@@ -224,17 +213,17 @@ $$('dialog').forEach(d => {
 let shareBlob = null;
 function makeCard() {
   const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
-  c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
-  const F = "'Inter Tight',Inter,Arial,sans-serif";
-  c.textAlign = 'center'; c.fillStyle = '#fff';
-  c.font = `600 30px ${F}`; c.fillText('R O A D S T E R   D R O P', W / 2, 110);
-  c.fillStyle = '#a8a8a8'; c.font = `400 36px ${F}`; c.fillText('I scored', W / 2, 290);
-  c.fillStyle = '#fff'; c.font = `500 180px ${F}`; c.fillText(lastRun.score.toLocaleString(), W / 2, 470);
-  c.font = `500 40px ${F}`; c.fillText(`Level ${lastRun.level}${lastRun.rank ? '   ·   #' + lastRun.rank + ' worldwide' : ''}`, W / 2, 550);
-  const spr = carThumb(skin, 900, 450); c.drawImage(spr, (W - 900) / 2, 640);
-  c.fillStyle = '#262626'; c.fillRect(140, 1090, W - 280, 2);
-  c.fillStyle = '#a8a8a8'; c.font = `400 34px ${F}`; c.fillText('Can you land it softer?', W / 2, 1170);
-  c.fillStyle = '#fff'; c.font = `500 36px ${F}`; c.fillText(location.host, W / 2, 1230);
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0a0b14'); g.addColorStop(.6, '#2a1f45'); g.addColorStop(1, '#c4566a'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#26292d'; c.fillRect(0, 900, W, 150); c.fillStyle = '#d9a52a'; c.fillRect(0, 908, W, 5); c.fillRect(0, 1036, W, 5);
+  c.fillStyle = '#e9e9e9'; for (let x = 40; x < W; x += 300) c.fillRect(x, 968, 200, 7);
+  const spr = carThumb(skin, 900, 450); c.drawImage(spr, (W - 900) / 2, 520);
+  c.fillStyle = '#eef3f6'; c.font = '900 60px Unbounded,Inter,sans-serif'; c.fillText('ROADSTER', 80, 150); c.fillStyle = '#22d6f2'; c.fillText('DROP', 80 + c.measureText('ROADSTER').width + 8, 150);
+  c.fillStyle = '#9aa4ad'; c.font = '700 40px Inter,sans-serif'; c.fillText('I scored', 80, 300);
+  c.fillStyle = '#f3e14a'; c.font = '900 170px Unbounded,Inter,sans-serif'; c.fillText(lastRun.score.toLocaleString(), 70, 480);
+  c.fillStyle = '#eef3f6'; c.font = '800 46px Inter,sans-serif';
+  c.fillText(`Level ${lastRun.level}${lastRun.rank ? '  ·  #' + lastRun.rank + ' worldwide' : ''}`, 80, 570);
+  c.fillStyle = '#9aa4ad'; c.font = '600 38px Inter,sans-serif'; c.fillText('Can you land it softer?', 80, 640);
+  c.fillStyle = '#22d6f2'; c.font = '800 44px Inter,sans-serif'; c.fillText(location.host, 80, 1200);
   return cv;
 }
 $('#shareBtn').addEventListener('click', () => {
