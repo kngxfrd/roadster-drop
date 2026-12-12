@@ -15,13 +15,17 @@ if (process.env.DATABASE_URL) {
   const { Pool } = require('pg');
   pool = new Pool({
     connectionString: process.env.DATABASE_URL,
+    options: '-c search_path=loopdrop',
     ssl: /railway\.internal|localhost/.test(process.env.DATABASE_URL) ? false : { rejectUnauthorized: false },
   });
 }
 async function init() {
   if (!pool) return;
+  // Everything lives in its own schema so it can share a database with other apps
+  // without touching their tables.
   await pool.query(`
-    CREATE TABLE IF NOT EXISTS scores (
+    CREATE SCHEMA IF NOT EXISTS loopdrop;
+    CREATE TABLE IF NOT EXISTS loopdrop.scores (
       id SERIAL PRIMARY KEY,
       name TEXT NOT NULL,
       score INTEGER NOT NULL,
@@ -29,9 +33,9 @@ async function init() {
       skin TEXT NOT NULL DEFAULT 'white',
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
-    CREATE INDEX IF NOT EXISTS scores_score_idx ON scores (score DESC);
-    CREATE INDEX IF NOT EXISTS scores_created_idx ON scores (created_at);
-    CREATE TABLE IF NOT EXISTS unlocks (
+    CREATE INDEX IF NOT EXISTS ld_scores_score_idx ON loopdrop.scores (score DESC);
+    CREATE INDEX IF NOT EXISTS ld_scores_created_idx ON loopdrop.scores (created_at);
+    CREATE TABLE IF NOT EXISTS loopdrop.unlocks (
       id SERIAL PRIMARY KEY,
       platform TEXT NOT NULL,
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -86,7 +90,7 @@ app.post('/api/unlock', async (req, res) => {
   const platform = platformOf(url);
   if (!platform) return res.status(400).json({ ok: false, error: 'That doesn’t look like a post link. Paste the full link to the TikTok, Instagram, X, YouTube Shorts, Facebook or Snapchat post.' });
   try {
-    if (pool) await pool.query('INSERT INTO unlocks (platform) VALUES ($1)', [platform]);
+    if (pool) await pool.query('INSERT INTO loopdrop.unlocks (platform) VALUES ($1)', [platform]);
     else mem.unlocks++;
   } catch (e) { console.error(e); }
   res.json({ ok: true, platform });
@@ -112,14 +116,14 @@ app.post('/api/scores', async (req, res) => {
   runs.delete(runId);
   const sk = String(skin || 'white').slice(0, 20);
   try {
-    if (pool) await pool.query('INSERT INTO scores (name, score, level, skin) VALUES ($1,$2,$3,$4)', [name, score, level, sk]);
+    if (pool) await pool.query('INSERT INTO loopdrop.scores (name, score, level, skin) VALUES ($1,$2,$3,$4)', [name, score, level, sk]);
     else mem.scores.push({ name, score, level, skin: sk, created_at: new Date() });
     res.json({ ok: true, rank: await rankOf(score) });
   } catch (e) { console.error(e); res.status(500).json({ error: 'Could not save score.' }); }
 });
 
 async function rankOf(score) {
-  if (pool) { const r = await pool.query('SELECT count(*)::int AS n FROM scores WHERE score > $1', [score]); return r.rows[0].n + 1; }
+  if (pool) { const r = await pool.query('SELECT count(*)::int AS n FROM loopdrop.scores WHERE score > $1', [score]); return r.rows[0].n + 1; }
   return mem.scores.filter(s => s.score > score).length + 1;
 }
 
@@ -131,7 +135,7 @@ app.get('/api/leaderboard', async (req, res) => {
       // best score per name
       const r = await pool.query(`
         SELECT DISTINCT ON (lower(name)) name, score, level, skin, created_at
-        FROM scores ${week ? "WHERE created_at > now() - interval '7 days'" : ''}
+        FROM loopdrop.scores ${week ? "WHERE created_at > now() - interval '7 days'" : ''}
         ORDER BY lower(name), score DESC`);
       rows = r.rows.sort((a, b) => b.score - a.score).slice(0, 25);
     } else {
@@ -149,7 +153,7 @@ app.get('/api/leaderboard', async (req, res) => {
 app.get('/api/stats', async (req, res) => {
   try {
     if (pool) {
-      const r = await pool.query('SELECT (SELECT count(*)::int FROM scores) AS runs, (SELECT count(*)::int FROM unlocks) AS players');
+      const r = await pool.query('SELECT (SELECT count(*)::int FROM loopdrop.scores) AS runs, (SELECT count(*)::int FROM loopdrop.unlocks) AS players');
       return res.json(r.rows[0]);
     }
     res.json({ runs: mem.scores.length, players: mem.unlocks });
