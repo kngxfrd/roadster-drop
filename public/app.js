@@ -1,5 +1,5 @@
 // Roadster Drop site logic: unlock gate, leaderboard, game flow, garage, share card.
-import { create, SKINS, carThumb } from './game3d.js';
+import { create, SKINS, carThumb } from './game3d.js?v=20261212b';
 {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 
@@ -47,13 +47,16 @@ $('#unlockForm').addEventListener('submit', async e => {
   const err = $('#unlockErr'); err.textContent = '';
   if (!POST_RE.some(r => r.test(url))) { err.textContent = 'That doesn’t look like a post link. Copy the link from the post’s Share button and paste it here.'; return; }
   const btn = e.submitter || $('#unlockForm button'); btn.disabled = true;
+  let r, j;
   try {
-    const r = await fetch('/api/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok || !j.ok) { err.textContent = j.error || 'Could not unlock, try again.'; return; }
-    store.set('unlocked', true); refreshGate(); showGame();
-  } catch (x) { err.textContent = 'Network error, check your connection and try again.'; }
-  finally { btn.disabled = false; }
+    r = await fetch('/api/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
+    j = await r.json().catch(() => ({}));
+  } catch (x) { err.textContent = 'Network error, check your connection and try again.'; btn.disabled = false; return; }
+  btn.disabled = false;
+  if (!r.ok || !j.ok) { err.textContent = j.error || 'Could not unlock, try again.'; return; }
+  // only a failed request is a network error; anything after this is the page's own problem
+  store.set('unlocked', true);
+  try { refreshGate(); showGame(); } catch (x) { console.error(x); location.reload(); }
 });
 for (const id of ['#heroPlay', '#navPlay']) $(id).addEventListener('click', e => { if (store.get('unlocked', false)) { e.preventDefault(); showGame(); } });
 

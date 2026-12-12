@@ -161,7 +161,15 @@ app.get('/api/stats', async (req, res) => {
 });
 
 app.get('/healthz', (req, res) => res.send('ok'));
-app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'], maxAge: '1h' }));
+// HTML and our own scripts must always be revalidated, otherwise a browser can pair a new page
+// with an old cached script after a deploy. Images and the vendored three.js can cache for a day.
+app.use(express.static(path.join(__dirname, 'public'), {
+  extensions: ['html'],
+  setHeaders(res, file) {
+    if (/\.(html|js|svg|json)$/.test(file) && !file.includes(path.sep + 'vendor' + path.sep)) res.setHeader('Cache-Control', 'no-cache');
+    else res.setHeader('Cache-Control', 'public, max-age=86400');
+  },
+}));
 
 const PORT = process.env.PORT || 3000;
 init().then(() => app.listen(PORT, () => console.log('Roadster Drop on :' + PORT)))
