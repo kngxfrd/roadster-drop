@@ -61,7 +61,6 @@ a{color:inherit;text-decoration:none}
 .intro .lead{margin:0;font-size:17px;color:#c6c5c1;max-width:440px}
 .stage{position:relative;background:#0e0f1a url(/img/hero.jpg) center/cover;border-left:1px solid var(--line)}
 #heroCv{position:absolute;inset:0;width:100%;height:100%;display:block}
-.caption{position:absolute;left:20px;bottom:18px;font-size:12px;color:#d6d6d6;background:rgba(11,11,14,.8);padding:6px 10px;border-radius:6px}
 .best{margin:-8px 0 0;font-size:14px;color:var(--mute)}
 .facts{display:flex;gap:36px;margin:0;padding:22px 0 0;border-top:1px solid var(--line)}
 .facts div{display:flex;flex-direction:column-reverse}
@@ -86,7 +85,6 @@ a{color:inherit;text-decoration:none}
   </div>
   <div class="stage">
     <canvas id="heroCv" aria-hidden="true"></canvas>
-    <span class="caption">Real gameplay, landing itself</span>
   </div>
 </section>
 
@@ -132,7 +130,8 @@ ol.lb li.empty{display:block;color:var(--mute);padding:36px 4px;text-align:cente
 .field{flex:1 1 280px;height:48px;padding:0 14px;border-radius:8px;border:1px solid #33333b;background:var(--s1);font-size:16px}
 .field::placeholder{color:#6b6b73}
 .field:focus{border-color:var(--ink);outline:0}
-.err{color:#ff7a70;font-size:14px;margin-top:10px;min-height:1em}
+.how{margin:10px 0 0;font-size:14px;color:#c6c5c1}
+.err{color:#ff7a70;font-size:14px;margin-top:6px;min-height:1em}
 .fine{margin:6px 0 0;font-size:13px;color:var(--dim)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:900px){#unlock .wrap{grid-template-columns:minmax(0,1fr);gap:20px}#unlock{padding:64px 0}}
@@ -143,9 +142,10 @@ ol.lb li.empty{display:block;color:var(--mute);padding:36px 4px;text-align:cente
     <div>
       <form class="ufrm" id="unlockForm" novalidate>
         <label for="postUrl" class="sr">Post link</label>
-        <input class="field" id="postUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://www.tiktok.com/@…/video/…">
+        <input class="field" id="postUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://x.com/username/status/…">
         <button class="btn primary" type="submit">Unlock and play</button>
       </form>
+      <p class="how">On the post, tap the share icon, then Copy link.</p>
       <div class="err" id="unlockErr" role="alert"></div>
       <p class="fine">Works with links from TikTok, Instagram, X, YouTube Shorts, Facebook and Snapchat.</p>
     </div>
