@@ -111,6 +111,7 @@ function showGame() {
   ensureEngine(); engine.pause(false); hideOvers(); newRun();
 }
 function showHome() {
+  setMenu(false);
   $('#game').classList.add('hidden'); document.body.style.overflow = '';
   if (engine) engine.pause(true);
   if (hero) { hero.setSkin(skin); hero.pause(false); }
@@ -169,6 +170,16 @@ $('#submitForm').addEventListener('submit', async e => {
 $('#againBtn').addEventListener('click', () => { hideOvers(); newRun(); });
 $('#homeBtn').addEventListener('click', showHome);
 $('#quitBtn').addEventListener('click', showHome);
+// one menu button holds Home, Garage, Sound and Background
+function setMenu(open) {
+  $('#gpanel').classList.toggle('hidden', !open); $('#gscrim').classList.toggle('hidden', !open);
+  $('#menuBtn').setAttribute('aria-expanded', open);
+  if (engine) engine.G.holding = false;
+}
+$('#menuBtn').addEventListener('click', () => setMenu($('#gpanel').classList.contains('hidden')));
+$('#gscrim').addEventListener('pointerdown', e => { e.preventDefault(); setMenu(false); });
+$('#gpanel').addEventListener('click', e => { if (e.target.closest('button,label')) setTimeout(() => setMenu(false), 0); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#gpanel').classList.contains('hidden')) setMenu(false); });
 function setMuteLabel() { $('#muteBtn').textContent = engine && engine.G.muted ? 'Sound off' : 'Sound on'; }
 $('#muteBtn').addEventListener('click', () => { engine.G.muted = !engine.G.muted; store.set('muted', engine.G.muted); setMuteLabel(); });
 $('#bgFile').addEventListener('change', e => {
