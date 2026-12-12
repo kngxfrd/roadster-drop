@@ -1,4 +1,4 @@
-// Loop Drop game engine. Exposes window.LoopDrop.
+// Roadster Drop game engine. Exposes window.RoadsterDrop.
 (function () {
 const W = 576, H = 1024, GY = 800, S = 28;
 const DECK = 7, SAFE = 2.0;
@@ -343,5 +343,5 @@ function create(canvas, hooks) {
   };
 }
 
-window.LoopDrop = { create, SKINS, carSprite, levelConfig };
+window.RoadsterDrop = { create, SKINS, carSprite, levelConfig };
 })();

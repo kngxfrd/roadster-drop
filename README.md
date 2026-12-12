@@ -1,4 +1,4 @@
-# Loop Drop
+# Roadster Drop
 
 A web game: a car rides a loop-the-loop, drops off a gantry, and you hold to fire downward thrusters to land it under 2 m/s.
 
@@ -15,7 +15,7 @@ A web game: a car rides a loop-the-loop, drops off a gantry, and you hold to fir
 npm install
 npm start          # http://localhost:3000, in-memory scores
 ```
-Set `DATABASE_URL` to use Postgres. All tables live in their own `loopdrop` schema (created on boot), so the game can safely share a database with other apps. Optional `RUN_SECRET` keeps run tokens valid across restarts.
+Set `DATABASE_URL` to use Postgres. All tables live in their own `roadster_drop` schema (created on boot), so the game can safely share a database with other apps. Optional `RUN_SECRET` keeps run tokens valid across restarts.
 
 ## Deploy (Railway)
 Add a Postgres database, then set `DATABASE_URL=${{Postgres.DATABASE_URL}}` on the app service.

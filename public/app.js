@@ -1,4 +1,4 @@
-// Loop Drop site logic: unlock gate, leaderboard, game flow, garage, share card, tips.
+// Roadster Drop site logic: unlock gate, leaderboard, game flow, garage, share card, tips.
 {
 const USDT_ADDRESS = 'TCbzPWQiUbT7L2YkKi3F5ovnBn3b4YUxJe';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -68,7 +68,7 @@ async function loadBoard() {
       const li = document.createElement('li'); if (r.name.toLowerCase() === me) li.className = 'me';
       const rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = i + 1;
       const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = r.name;
-      const sm = document.createElement('small'); sm.textContent = `Level ${r.level} · ${(LoopDrop.SKINS[r.skin] || LoopDrop.SKINS.white).name}`; nm.append(sm);
+      const sm = document.createElement('small'); sm.textContent = `Level ${r.level} · ${(RoadsterDrop.SKINS[r.skin] || RoadsterDrop.SKINS.white).name}`; nm.append(sm);
       const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = Number(r.score).toLocaleString();
       li.append(rk, nm, sc); ol.append(li);
     });
@@ -103,7 +103,7 @@ async function loadStats() {
     // car: falls from deck, thrusts, lands
     const k = Math.min(1, t / 3.6), ease = 1 - Math.pow(1 - k, 2.2);
     const x = 330 - ease * 140, y = 100 + ease * (GY - 100 + 8);
-    const img = LoopDrop.carSprite(skin);
+    const img = RoadsterDrop.carSprite(skin);
     if (k > .45 && k < 1) for (let i = 0; i < 6; i++) { c.fillStyle = `rgba(235,238,242,${.6 - i * .09})`; c.beginPath(); c.arc(x - 45 + (i % 2) * 90, y + 8 + i * 10, 6 + i * 2, 0, 7); c.fill(); }
     c.save(); c.translate(x, y - 25); c.scale(-1, 1); c.drawImage(img, -img.width / 2, -img.height / 2); c.restore();
     if (t > 3.6) { c.fillStyle = 'rgba(28,30,34,.88)'; c.fillRect(W / 2 - 150, 200, 300, 64); c.fillStyle = '#2fd59a'; c.font = '800 22px Inter,sans-serif'; c.textAlign = 'center'; c.fillText('SOFT LANDING', W / 2, 232); c.fillStyle = '#dfe5e9'; c.font = '600 14px Inter,sans-serif'; c.fillText('CAR INTACT', W / 2, 254); c.textAlign = 'left'; }
@@ -116,7 +116,7 @@ async function loadStats() {
 let engine = null, run = null, runStart = 0;
 function ensureEngine() {
   if (engine) return;
-  engine = LoopDrop.create($('#gcv'), { onEnd });
+  engine = RoadsterDrop.create($('#gcv'), { onEnd });
   engine.setSkin(skin);
   if (location.search.includes('debug')) window.__ld = engine;
   engine.G.muted = store.get('muted', false); setMuteLabel();
@@ -168,7 +168,7 @@ function onEnd(res) {
     $('#overEnd').classList.remove('hidden');
   }
   const fresh = unlockedSkins().filter(s => !before.includes(s));
-  if (fresh.length) toast(`New paint unlocked: ${LoopDrop.SKINS[fresh[0]].name}! Open the Garage.`);
+  if (fresh.length) toast(`New paint unlocked: ${RoadsterDrop.SKINS[fresh[0]].name}! Open the Garage.`);
 }
 let lastRun = null;
 
@@ -208,8 +208,8 @@ function renderGarage() {
   for (const [id, rule] of SKIN_RULES) {
     const b = document.createElement('button'); b.className = 'skin'; b.type = 'button';
     const ok = un.includes(id); b.disabled = !ok; b.setAttribute('aria-pressed', id === skin);
-    const spr = LoopDrop.carSprite(id), cv = document.createElement('canvas'); cv.width = spr.width; cv.height = spr.height; cv.getContext('2d').drawImage(spr, 0, 0);
-    const n = document.createElement('b'); n.textContent = LoopDrop.SKINS[id].name;
+    const spr = RoadsterDrop.carSprite(id), cv = document.createElement('canvas'); cv.width = spr.width; cv.height = spr.height; cv.getContext('2d').drawImage(spr, 0, 0);
+    const n = document.createElement('b'); n.textContent = RoadsterDrop.SKINS[id].name;
     const s = document.createElement('small'); s.textContent = ok ? (id === skin ? 'Equipped' : 'Tap to equip') : 'Locked: ' + rule;
     b.append(cv, n, s);
     b.addEventListener('click', () => { skin = id; store.set('skin', id); if (engine) engine.setSkin(id); renderGarage(); });
@@ -244,8 +244,8 @@ function makeCard() {
   const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a3530'); g.addColorStop(1, '#121417'); c.fillStyle = g; c.fillRect(0, 0, W, H);
   c.fillStyle = '#26292d'; c.fillRect(0, 900, W, 150); c.fillStyle = '#d9a52a'; c.fillRect(0, 908, W, 5); c.fillRect(0, 1036, W, 5);
   c.fillStyle = '#e9e9e9'; for (let x = 40; x < W; x += 300) c.fillRect(x, 968, 200, 7);
-  const spr = LoopDrop.carSprite(skin); c.save(); c.translate(W / 2, 880); c.scale(2.6, 2.6); c.drawImage(spr, -spr.width / 2, -spr.height + 12); c.restore();
-  c.fillStyle = '#eef3f6'; c.font = '900 64px Archivo,Inter,sans-serif'; c.fillText('LOOP', 80, 150); c.fillStyle = '#22d6f2'; c.fillText('DROP', 80 + c.measureText('LOOP').width + 8, 150);
+  const spr = RoadsterDrop.carSprite(skin); c.save(); c.translate(W / 2, 880); c.scale(2.6, 2.6); c.drawImage(spr, -spr.width / 2, -spr.height + 12); c.restore();
+  c.fillStyle = '#eef3f6'; c.font = '900 64px Archivo,Inter,sans-serif'; c.fillText('ROADSTER', 80, 150); c.fillStyle = '#22d6f2'; c.fillText('DROP', 80 + c.measureText('ROADSTER').width + 8, 150);
   c.fillStyle = '#9aa4ad'; c.font = '700 40px Inter,sans-serif'; c.fillText('I scored', 80, 300);
   c.fillStyle = '#f3e14a'; c.font = '900 190px Archivo,Inter,sans-serif'; c.fillText(lastRun.score.toLocaleString(), 70, 480);
   c.fillStyle = '#eef3f6'; c.font = '800 46px Inter,sans-serif';
@@ -262,9 +262,9 @@ $('#shareBtn').addEventListener('click', () => {
   $('#dlgShare').showModal();
 });
 $('#shareNative').addEventListener('click', async () => {
-  const text = `I scored ${lastRun.score.toLocaleString()} on Loop Drop (level ${lastRun.level}). Can you land it softer? ${location.origin}`;
+  const text = `I scored ${lastRun.score.toLocaleString()} on Roadster Drop (level ${lastRun.level}). Can you land it softer? ${location.origin}`;
   try {
-    const file = shareBlob && new File([shareBlob], 'loop-drop-score.png', { type: 'image/png' });
+    const file = shareBlob && new File([shareBlob], 'roadster-drop-score.png', { type: 'image/png' });
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], text });
     else if (navigator.share) await navigator.share({ text, url: location.origin });
     else { await navigator.clipboard.writeText(text); $('#shareNote').textContent = 'Share text copied. Download the card and post it with the text.'; }

@@ -1,7 +1,7 @@
 {
-  "name": "loop-drop",
+  "name": "roadster-drop",
   "version": "1.0.0",
-  "description": "Loop Drop: land the car game with leaderboard",
+  "description": "Roadster Drop: land the car game with leaderboard",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

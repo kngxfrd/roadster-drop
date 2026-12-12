@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Loop Drop: land the car</title>
+<title>Roadster Drop: land the car</title>
 <meta name="description" content="Send a car through a loop, drop it off a gantry and fire the thrusters to land it in one piece. Climb levels, beat the wind, top the leaderboard.">
-<meta property="og:title" content="Loop Drop: can you land the car?">
+<meta property="og:title" content="Roadster Drop: can you land the car?">
 <meta property="og:description" content="Hold to brake. Touch down under 2 m/s. Climb the leaderboard.">
 <meta name="theme-color" content="#121417">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -59,7 +59,7 @@ button{cursor:pointer}
 </style>
 <section id="home" class="view">
   <header class="top">
-    <div class="logo">LOOP<b>DROP</b></div>
+    <div class="logo">ROADSTER<b>DROP</b></div>
     <button class="btn tip" data-donate>Tip in USDT</button>
   </header>
   <div class="hero">
@@ -68,7 +68,7 @@ button{cursor:pointer}
       <p class="lead">The car rides the loop and drops off the gantry. Hold to fire the thrusters and touch the road under 2&nbsp;m/s. Every soft landing takes you up a level: higher drops, less gas, and then wind.</p>
       <div class="unlock" id="unlockBox">
         <h2>Unlock the game</h2>
-        <p>Paste the link to the post where you saw Loop Drop.</p>
+        <p>Paste the link to the post where you saw Roadster Drop.</p>
         <form class="row" id="unlockForm" novalidate>
           <input id="postUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://www.tiktok.com/@…/video/…" aria-label="Post link">
           <button class="btn primary" type="submit">Unlock &amp; play</button>
@@ -141,7 +141,7 @@ footer a{color:var(--ink)}
   </div>
 </section>
 <footer>
-  <span>Loop Drop, built by <a href="https://github.com/kngxfrd">@kngxfrd</a></span>
+  <span>Roadster Drop, built by <a href="https://github.com/kngxfrd">@kngxfrd</a></span>
   <span>Enjoying it? <a href="#" data-donate>Tip the dev in USDT</a></span>
 </footer>
 
@@ -167,7 +167,7 @@ footer a{color:var(--ink)}
 .unlockToast{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:var(--yel);color:#111;font-weight:800;padding:10px 16px;border-radius:999px;font-size:14px;white-space:nowrap;animation:pop 2.6s forwards}
 @keyframes pop{0%{opacity:0;transform:translate(-50%,-10px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
 </style>
-<section id="game" class="hidden" aria-label="Loop Drop game">
+<section id="game" class="hidden" aria-label="Roadster Drop game">
   <div id="gwrap">
     <img id="bgImg" class="hidden" alt=""><video id="bgVid" class="hidden" muted loop playsinline></video>
     <canvas id="gcv" width="576" height="1024" aria-label="Hold to fire thrusters, land softly"></canvas>
@@ -222,7 +222,7 @@ dialog h3{font-size:24px;font-weight:900}
 <dialog id="dlgDonate" aria-labelledby="dTitle">
   <button class="x" data-close aria-label="Close">×</button>
   <h3 id="dTitle">Tip the dev</h3>
-  <p style="color:var(--mute);margin:6px 0 0">If Loop Drop made you laugh (or scream), send a USDT tip. Any amount helps keep the servers running.</p>
+  <p style="color:var(--mute);margin:6px 0 0">If Roadster Drop made you laugh (or scream), send a USDT tip. Any amount helps keep the servers running.</p>
   <div class="qr" id="qr"></div>
   <div><span class="net">USDT · TRC20 (TRON)</span></div>
   <div class="addr" id="addr"></div>
@@ -238,10 +238,10 @@ dialog h3{font-size:24px;font-weight:900}
 <dialog id="dlgShare" aria-labelledby="sTitle">
   <button class="x" data-close aria-label="Close">×</button>
   <h3 id="sTitle">Share your run</h3>
-  <img class="sharePrev" id="sharePrev" alt="Your Loop Drop score card">
+  <img class="sharePrev" id="sharePrev" alt="Your Roadster Drop score card">
   <div class="row" style="margin-top:12px">
     <button class="btn primary" id="shareNative" style="flex:1">Share</button>
-    <a class="btn ghost" id="shareDl" download="loop-drop-score.png" style="flex:1;text-decoration:none">Download</a>
+    <a class="btn ghost" id="shareDl" download="roadster-drop-score.png" style="flex:1;text-decoration:none">Download</a>
   </div>
   <div class="note" id="shareNote"></div>
 </dialog>
