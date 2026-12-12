@@ -34,9 +34,11 @@ const POST_RE = [
 ];
 function refreshGate() {
   const on = store.get('unlocked', false);
-  $('#unlockBox').classList.toggle('hidden', on);
-  $('#playBox').classList.toggle('hidden', !on);
-  $('#bestLine').textContent = stats.best ? `Your best: ${stats.best.toLocaleString()} points, level ${stats.bestLevel}. Beat it.` : 'Beat your best and climb the board.';
+  // once unlocked the hero's Play now is the only play button: drop the whole unlock section
+  $('#unlock').classList.toggle('hidden', on);
+  const best = $('#heroBest');
+  best.textContent = stats.best ? `Your best: ${stats.best.toLocaleString()} points, level ${stats.bestLevel}` : '';
+  best.classList.toggle('hidden', !on || !stats.best);
 }
 $('#unlockForm').addEventListener('submit', async e => {
   e.preventDefault();
@@ -53,7 +55,6 @@ $('#unlockForm').addEventListener('submit', async e => {
   } catch (x) { err.textContent = 'Network error, check your connection and try again.'; }
   finally { btn.disabled = false; }
 });
-$('#playBtn').addEventListener('click', showGame);
 for (const id of ['#heroPlay', '#navPlay']) $(id).addEventListener('click', e => { if (store.get('unlocked', false)) { e.preventDefault(); showGame(); } });
 
 // ---------- leaderboard ----------
@@ -216,8 +217,12 @@ function makeCard() {
   const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
   c.fillStyle = '#0b0b0e'; c.fillRect(0, 0, W, H);
   const F = "Manrope,Inter,Arial,sans-serif";
-  c.fillStyle = '#d4232b'; c.fillRect(90, 96, 22, 22);
-  c.fillStyle = '#f2f1ee'; c.font = `700 40px ${F}`; c.fillText('Roadster Drop', 132, 120);
+  // logo: the loop mark, drawn from the same paths as /logo.svg
+  c.save(); c.translate(84, 72); c.scale(2, 2); c.lineCap = 'round'; c.lineWidth = 3.4;
+  c.strokeStyle = '#f2f1ee'; c.stroke(new Path2D('M3 27H17a10.5 10.5 0 0 0 0-21'));
+  c.strokeStyle = '#d4232b'; c.stroke(new Path2D('M17 6H8'));
+  c.fillStyle = '#f2f1ee'; c.beginPath(); c.arc(6.5, 15, 2.4, 0, 7); c.fill(); c.restore();
+  c.fillStyle = '#f2f1ee'; c.font = `700 40px ${F}`; c.fillText('Roadster Drop', 160, 118);
   c.fillStyle = '#9b9ba3'; c.font = `500 38px ${F}`; c.fillText('I scored', 90, 290);
   c.fillStyle = '#f2f1ee'; c.font = `700 190px ${F}`; c.fillText(lastRun.score.toLocaleString(), 80, 470);
   c.font = `600 42px ${F}`; c.fillText(`Level ${lastRun.level}${lastRun.rank ? '   ·   #' + lastRun.rank + ' worldwide' : ''}`, 90, 550);
