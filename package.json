@@ -1,0 +1,19 @@
+{
+  "name": "loop-drop",
+  "version": "1.0.0",
+  "description": "Loop Drop: land the car game with leaderboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.22.3",
+    "pg": "^8.23.1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

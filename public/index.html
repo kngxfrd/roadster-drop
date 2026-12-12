@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Loop Drop: land the car</title>
+<meta name="description" content="Send a car through a loop, drop it off a gantry and fire the thrusters to land it in one piece. Climb levels, beat the wind, top the leaderboard.">
+<meta property="og:title" content="Loop Drop: can you land the car?">
+<meta property="og:description" content="Hold to brake. Touch down under 2 m/s. Climb the leaderboard.">
+<meta name="theme-color" content="#121417">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121417;--panel:#1c1f24;--line:#2b2f36;--ink:#eef3f6;--mute:#9aa4ad;--cyan:#22d6f2;--yel:#f3e14a;--red:#ff5a4f;--green:#2fd59a}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;margin:0;line-height:1.05}
+button,input{font:inherit}
+button{cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;border:0;font-weight:800;letter-spacing:.01em}
+.btn:focus-visible,input:focus-visible,.tab:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.primary{background:var(--cyan);color:#06222a}
+.primary:hover{filter:brightness(1.08)}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.ghost:hover{border-color:#47505a}
+.tip{background:#26a17b;color:#fff}
+.hidden{display:none!important}
+.view{min-height:100vh;min-height:100dvh}
+</style>
+</head>
+<body>
+
+<!-- ================= HOME ================= -->
+<style>
+#home{background:
+  linear-gradient(180deg,rgba(18,20,23,0) 0,rgba(18,20,23,.6) 55%,var(--bg) 100%),
+  radial-gradient(120% 70% at 70% 0,#3a3530 0,#1a1b1e 60%)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1180px;margin:0 auto;padding:16px 20px}
+.logo{font-family:Archivo,Inter,system-ui,sans-serif;font-weight:900;font-size:20px;letter-spacing:-.01em}
+.logo b{color:var(--cyan)}
+.hero{max-width:1180px;margin:0 auto;padding:12px 20px 40px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(40px,7vw,76px);font-weight:900;letter-spacing:-.025em}
+.hero p.lead{font-size:18px;color:#cfd6dc;max-width:520px;margin:16px 0 24px}
+.stage{position:relative;aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:#2b2724;border:1px solid var(--line)}
+.stage canvas{width:100%;height:100%;display:block}
+.unlock{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.unlock h2{font-size:22px}
+.unlock p{margin:6px 0 14px;color:var(--mute);font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row input{flex:1 1 240px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#121417;color:var(--ink);padding:0 14px;font-size:16px}
+.err{color:var(--red);font-size:14px;margin-top:10px;min-height:1em}
+.platforms{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--mute)}
+.platforms span{border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.stats{display:flex;gap:28px;margin-top:22px}
+.stats div{font-size:13px;color:var(--mute)}
+.stats b{display:block;font-family:Archivo,Inter,system-ui,sans-serif;font-size:26px;color:var(--ink)}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.stage{order:-1;aspect-ratio:16/10}}
+</style>
+<section id="home" class="view">
+  <header class="top">
+    <div class="logo">LOOP<b>DROP</b></div>
+    <button class="btn tip" data-donate>Tip in USDT</button>
+  </header>
+  <div class="hero">
+    <div>
+      <h1>Send it through the loop. Land it in one piece.</h1>
+      <p class="lead">The car rides the loop and drops off the gantry. Hold to fire the thrusters and touch the road under 2&nbsp;m/s. Every soft landing takes you up a level: higher drops, less gas, and then wind.</p>
+      <div class="unlock" id="unlockBox">
+        <h2>Unlock the game</h2>
+        <p>Paste the link to the post where you saw Loop Drop.</p>
+        <form class="row" id="unlockForm" novalidate>
+          <input id="postUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://www.tiktok.com/@…/video/…" aria-label="Post link">
+          <button class="btn primary" type="submit">Unlock &amp; play</button>
+        </form>
+        <div class="err" id="unlockErr" role="alert"></div>
+        <div class="platforms"><span>TikTok</span><span>Instagram</span><span>X</span><span>YouTube Shorts</span><span>Facebook</span><span>Snapchat</span></div>
+      </div>
+      <div class="unlock hidden" id="playBox">
+        <h2>You're in.</h2>
+        <p id="bestLine">Beat your best and climb the board.</p>
+        <div class="row"><button class="btn primary" id="playBtn">Play now</button><button class="btn ghost" data-garage>Garage</button></div>
+      </div>
+      <div class="stats"><div><b id="stPlayers">–</b>players</div><div><b id="stRuns">–</b>runs submitted</div></div>
+    </div>
+    <div class="stage"><canvas id="heroCv" width="800" height="600" aria-hidden="true"></canvas></div>
+  </div>
+</section>
+
+<!-- ================= LEADERBOARD + HOW ================= -->
+<style>
+.band{max-width:1180px;margin:0 auto;padding:24px 20px 56px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h2{font-size:26px}
+.tabs{display:flex;gap:6px;margin:14px 0}
+.tab{border:1px solid var(--line);background:none;color:var(--mute);border-radius:999px;min-height:40px;padding:0 16px;font-weight:700}
+.tab[aria-selected=true]{background:var(--ink);color:#121417;border-color:var(--ink)}
+ol.lb{list-style:none;margin:0;padding:0}
+ol.lb li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 4px;border-top:1px solid var(--line)}
+ol.lb .rk{font-family:Archivo,Inter,system-ui,sans-serif;font-weight:900;color:var(--mute);text-align:center}
+ol.lb li:nth-child(1) .rk{color:var(--yel)}ol.lb li:nth-child(2) .rk{color:#d6dde3}ol.lb li:nth-child(3) .rk{color:#e0a26a}
+ol.lb .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ol.lb .nm small{display:block;color:var(--mute);font-weight:500}
+ol.lb .sc{font-family:Archivo,Inter,system-ui,sans-serif;font-weight:800;font-size:18px}
+ol.lb li.me{background:rgba(34,214,242,.08)}
+ol.lb li.empty{display:block;color:var(--mute);padding:16px 0}
+.how ol{margin:14px 0 0;padding-left:20px}
+.how li{margin:8px 0;color:#cfd6dc}
+.how b{color:var(--ink)}
+.scorebar{display:grid;gap:8px;margin-top:18px}
+.scorebar div{display:grid;grid-template-columns:110px minmax(0,1fr) 52px;gap:10px;align-items:center;font-size:14px;color:var(--mute)}
+.scorebar i{display:block;height:10px;border-radius:5px;background:var(--cyan)}
+footer{max-width:1180px;margin:0 auto;padding:24px 20px 48px;color:var(--mute);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line)}
+footer a{color:var(--ink)}
+@media(max-width:860px){.band{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="boards">
+  <div class="card">
+    <h2>Leaderboard</h2>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-period="all">All time</button>
+      <button class="tab" role="tab" aria-selected="false" data-period="week">This week</button>
+    </div>
+    <ol class="lb" id="lb"><li class="empty">Loading…</li></ol>
+  </div>
+  <div class="card how">
+    <h2>How scoring works</h2>
+    <ol>
+      <li><b>Soft landing</b>: under 2.0 m/s or the car is gone. The softer, the more points.</li>
+      <li><b>Gas left</b>: every percent left in the tank scores.</li>
+      <li><b>Landing pad</b>: from level 2, land on the pad for a bonus. Dead centre pays most.</li>
+      <li><b>Combo</b>: each level adds ×0.25 to everything. One crash ends the run.</li>
+      <li><b>Wind</b>: from level 3, gusts push you off the pad.</li>
+    </ol>
+    <div class="scorebar" aria-label="Points available per landing at level 1">
+      <div>Base<i style="width:42%"></i>500</div>
+      <div>Softness<i style="width:50%"></i>600</div>
+      <div>Gas left<i style="width:50%"></i>600</div>
+      <div>Pad<i style="width:58%;background:var(--yel)"></i>700</div>
+    </div>
+  </div>
+</section>
+<footer>
+  <span>Loop Drop, built by <a href="https://github.com/kngxfrd">@kngxfrd</a></span>
+  <span>Enjoying it? <a href="#" data-donate>Tip the dev in USDT</a></span>
+</footer>
+
+<!-- ================= GAME ================= -->
+<style>
+#game{position:fixed;inset:0;background:#0d0e10;display:grid;place-items:center;z-index:10}
+#gwrap{position:relative;height:100dvh;aspect-ratio:9/16;max-width:100vw}
+#gwrap>canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}
+#bgImg,#bgVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.gbar{position:absolute;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 10px}
+.gbar button,.gbar label{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(18,20,23,.72);color:#fff;font:700 13px Inter,sans-serif;display:inline-flex;align-items:center;cursor:pointer;backdrop-filter:blur(6px)}
+.over{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(10,11,13,.55);backdrop-filter:blur(2px)}
+.sheet{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.sheet h3{font-size:28px;font-weight:900}
+.sheet .sub{color:var(--mute);margin:4px 0 14px}
+.lines{display:grid;gap:6px;margin:10px 0 16px;font-size:15px}
+.lines div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.lines .tot{font-family:Archivo,Inter,system-ui,sans-serif;font-size:22px;font-weight:900;border:0;color:var(--cyan)}
+.big{font-family:Archivo,Inter,system-ui,sans-serif;font-weight:900;font-size:56px;line-height:1;color:var(--yel);margin:8px 0}
+.sheet .row{margin-top:10px}
+.sheet .row .btn{flex:1 1 140px}
+.note{font-size:13px;color:var(--mute);margin-top:10px;min-height:1em}
+.unlockToast{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:var(--yel);color:#111;font-weight:800;padding:10px 16px;border-radius:999px;font-size:14px;white-space:nowrap;animation:pop 2.6s forwards}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-10px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+</style>
+<section id="game" class="hidden" aria-label="Loop Drop game">
+  <div id="gwrap">
+    <img id="bgImg" class="hidden" alt=""><video id="bgVid" class="hidden" muted loop playsinline></video>
+    <canvas id="gcv" width="576" height="1024" aria-label="Hold to fire thrusters, land softly"></canvas>
+    <div class="gbar" id="gbar">
+      <button id="quitBtn">Home</button>
+      <button data-garage>Garage</button>
+      <button id="muteBtn">Sound on</button>
+      <label for="bgFile">Background</label><input id="bgFile" type="file" accept="image/*,video/*" hidden>
+    </div>
+    <div class="over hidden" id="overLand"><div class="sheet">
+      <h3 id="lTitle">Soft landing!</h3><div class="sub" id="lSub"></div>
+      <div class="lines" id="lLines"></div>
+      <div class="row"><button class="btn primary" id="nextBtn">Next drop</button></div>
+    </div></div>
+    <div class="over hidden" id="overEnd"><div class="sheet">
+      <h3>Car destroyed</h3><div class="sub" id="eSub"></div>
+      <div class="big" id="eScore">0</div>
+      <div class="sub" id="eBest"></div>
+      <form class="row" id="submitForm">
+        <input id="pName" maxlength="16" placeholder="Your name or @handle" aria-label="Name for the leaderboard" style="flex:1 1 180px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#121417;color:var(--ink);padding:0 14px">
+        <button class="btn primary" type="submit" id="subBtn">Submit score</button>
+      </form>
+      <div class="note" id="subNote" role="status"></div>
+      <div class="row">
+        <button class="btn ghost" id="shareBtn">Share card</button>
+        <button class="btn primary" id="againBtn">Play again</button>
+      </div>
+      <div class="row"><button class="btn ghost" id="homeBtn" style="flex:1">Home &amp; leaderboard</button></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ================= MODALS ================= -->
+<style>
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);padding:22px;width:min(460px,calc(100vw - 24px));max-height:90dvh}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog h3{font-size:24px;font-weight:900}
+.x{float:right;background:none;border:0;color:var(--mute);font-size:28px;line-height:1;min-width:44px;min-height:44px;margin:-10px -10px 0 0}
+.addr{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:#121417;border:1px solid var(--line);border-radius:10px;padding:12px;word-break:break-all;margin:12px 0}
+.qr{display:grid;place-items:center;background:#fff;border-radius:12px;padding:14px;width:max-content;margin:12px auto}
+.warn{font-size:13px;color:#ffd08a;background:rgba(255,190,80,.08);border:1px solid rgba(255,190,80,.25);border-radius:10px;padding:10px 12px}
+.net{display:inline-block;background:#26a17b;color:#fff;border-radius:6px;padding:2px 8px;font-weight:800;font-size:13px}
+.skins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.skin{border:2px solid var(--line);border-radius:14px;padding:10px;background:#16191d;color:var(--ink);text-align:left}
+.skin canvas{width:100%;height:auto;display:block}
+.skin b{display:block;font-size:15px;margin-top:4px}
+.skin small{color:var(--mute);font-size:12px}
+.skin[aria-pressed=true]{border-color:var(--cyan)}
+.skin:disabled{opacity:.45;cursor:not-allowed}
+.sharePrev{width:100%;border-radius:12px;margin-top:12px;display:block}
+</style>
+<dialog id="dlgDonate" aria-labelledby="dTitle">
+  <button class="x" data-close aria-label="Close">×</button>
+  <h3 id="dTitle">Tip the dev</h3>
+  <p style="color:var(--mute);margin:6px 0 0">If Loop Drop made you laugh (or scream), send a USDT tip. Any amount helps keep the servers running.</p>
+  <div class="qr" id="qr"></div>
+  <div><span class="net">USDT · TRC20 (TRON)</span></div>
+  <div class="addr" id="addr"></div>
+  <div class="row"><button class="btn primary" id="copyAddr" style="flex:1">Copy address</button></div>
+  <p class="warn">Send <b>USDT on the TRON network (TRC20)</b> only. Coins sent on another network (ERC20, BEP20) or other tokens to this address will be lost.</p>
+</dialog>
+<dialog id="dlgGarage" aria-labelledby="gTitle">
+  <button class="x" data-close aria-label="Close">×</button>
+  <h3 id="gTitle">Garage</h3>
+  <p style="color:var(--mute);margin:6px 0 0">Unlock new paint by landing well. Progress is saved on this device.</p>
+  <div class="skins" id="skins"></div>
+</dialog>
+<dialog id="dlgShare" aria-labelledby="sTitle">
+  <button class="x" data-close aria-label="Close">×</button>
+  <h3 id="sTitle">Share your run</h3>
+  <img class="sharePrev" id="sharePrev" alt="Your Loop Drop score card">
+  <div class="row" style="margin-top:12px">
+    <button class="btn primary" id="shareNative" style="flex:1">Share</button>
+    <a class="btn ghost" id="shareDl" download="loop-drop-score.png" style="flex:1;text-decoration:none">Download</a>
+  </div>
+  <div class="note" id="shareNote"></div>
+</dialog>
+
+<script src="/vendor/qrcode.js"></script>
+<script src="/game.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
