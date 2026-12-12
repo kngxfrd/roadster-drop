@@ -1,6 +1,6 @@
-// Roadster Drop site logic: unlock gate, leaderboard, game flow, garage, share card, tips.
+// Roadster Drop site logic: unlock gate, leaderboard, game flow, garage, share card.
+import { create, SKINS, carThumb } from './game3d.js';
 {
-const USDT_ADDRESS = 'TCbzPWQiUbT7L2YkKi3F5ovnBn3b4YUxJe';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 
 // ---------- local storage ----------
@@ -68,7 +68,7 @@ async function loadBoard() {
       const li = document.createElement('li'); if (r.name.toLowerCase() === me) li.className = 'me';
       const rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = i + 1;
       const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = r.name;
-      const sm = document.createElement('small'); sm.textContent = `Level ${r.level} · ${(RoadsterDrop.SKINS[r.skin] || RoadsterDrop.SKINS.white).name}`; nm.append(sm);
+      const sm = document.createElement('small'); sm.textContent = `Level ${r.level} · ${(SKINS[r.skin] || SKINS.white).name}`; nm.append(sm);
       const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = Number(r.score).toLocaleString();
       li.append(rk, nm, sc); ol.append(li);
     });
@@ -81,42 +81,15 @@ async function loadStats() {
   try { const s = await (await fetch('/api/stats')).json(); $('#stPlayers').textContent = (s.players || 0).toLocaleString(); $('#stRuns').textContent = (s.runs || 0).toLocaleString(); } catch (e) {}
 }
 
-// ---------- hero animation ----------
-(function hero() {
-  const cv = $('#heroCv'), c = cv.getContext('2d');
-  const W = cv.width, H = cv.height, GY = 470;
-  let t0 = performance.now();
-  function draw(now) {
-    const t = ((now - t0) / 1000) % 6;
-    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#8d8174'); g.addColorStop(.6, '#4a433e'); g.addColorStop(1, '#221f1d');
-    c.fillStyle = g; c.fillRect(0, 0, W, H);
-    for (const [x, y, r] of [[160, 120, 110], [610, 90, 90]]) { const l = c.createRadialGradient(x, y, 0, x, y, r); l.addColorStop(0, 'rgba(255,246,225,.85)'); l.addColorStop(1, 'rgba(255,240,210,0)'); c.fillStyle = l; c.fillRect(x - r, y - r, 2 * r, 2 * r); }
-    // gantry
-    c.strokeStyle = '#1e2024'; c.lineWidth = 4; c.strokeRect(600, 60, 40, GY - 60);
-    for (let y = 60; y < GY; y += 34) { c.beginPath(); c.moveTo(600, y); c.lineTo(640, y + 34); c.moveTo(640, y); c.lineTo(600, y + 34); c.stroke(); }
-    c.fillStyle = '#d4232b'; c.fillRect(330, 74, 310, 12);
-    c.strokeStyle = '#c9ccd0'; c.lineWidth = 20; c.beginPath(); c.arc(470, 280, 195, Math.PI * .5, Math.PI * 1.5, true); c.stroke();
-    c.strokeStyle = '#b9161e'; c.lineWidth = 3; c.beginPath(); c.arc(470, 280, 206, Math.PI * .5, Math.PI * 1.5, true); c.stroke();
-    // road
-    c.fillStyle = '#26292d'; c.fillRect(0, GY - 30, W, 80); c.fillStyle = '#d9a52a'; c.fillRect(0, GY - 26, W, 3); c.fillRect(0, GY + 44, W, 3);
-    c.fillStyle = '#e9e9e9'; for (let x = 20; x < W; x += 180) c.fillRect(x, GY + 8, 110, 4);
-    // car: falls from deck, thrusts, lands
-    const k = Math.min(1, t / 3.6), ease = 1 - Math.pow(1 - k, 2.2);
-    const x = 330 - ease * 140, y = 100 + ease * (GY - 100 + 8);
-    const img = RoadsterDrop.carSprite(skin);
-    if (k > .45 && k < 1) for (let i = 0; i < 6; i++) { c.fillStyle = `rgba(235,238,242,${.6 - i * .09})`; c.beginPath(); c.arc(x - 45 + (i % 2) * 90, y + 8 + i * 10, 6 + i * 2, 0, 7); c.fill(); }
-    c.save(); c.translate(x, y - 25); c.scale(-1, 1); c.drawImage(img, -img.width / 2, -img.height / 2); c.restore();
-    if (t > 3.6) { c.fillStyle = 'rgba(28,30,34,.88)'; c.fillRect(W / 2 - 150, 200, 300, 64); c.fillStyle = '#2fd59a'; c.font = '800 22px Inter,sans-serif'; c.textAlign = 'center'; c.fillText('SOFT LANDING', W / 2, 232); c.fillStyle = '#dfe5e9'; c.font = '600 14px Inter,sans-serif'; c.fillText('CAR INTACT', W / 2, 254); c.textAlign = 'left'; }
-    requestAnimationFrame(draw);
-  }
-  requestAnimationFrame(draw);
-})();
+// ---------- hero: live 3D attract mode ----------
+let hero = null;
+try { hero = create($('#heroCv'), { demo: true }); hero.setSkin(skin); } catch (e) { console.warn('3D unavailable', e); }
 
 // ---------- game ----------
 let engine = null, run = null, runStart = 0;
 function ensureEngine() {
   if (engine) return;
-  engine = RoadsterDrop.create($('#gcv'), { onEnd });
+  engine = create($('#gcv'), { onEnd });
   engine.setSkin(skin);
   if (location.search.includes('debug')) window.__ld = engine;
   engine.G.muted = store.get('muted', false); setMuteLabel();
@@ -129,12 +102,14 @@ async function newRun() {
 function showGame() {
   if (!store.get('unlocked', false)) { $('#postUrl').focus(); return; }
   $('#game').classList.remove('hidden'); document.body.style.overflow = 'hidden';
-  ensureEngine(); hideOvers(); newRun();
+  if (hero) hero.pause(true);
+  ensureEngine(); engine.pause(false); hideOvers(); newRun();
 }
 function showHome() {
   $('#game').classList.add('hidden'); document.body.style.overflow = '';
   if (engine) engine.pause(true);
-  refreshGate(); loadBoard(); loadStats();
+  if (hero) { hero.setSkin(skin); hero.pause(false); }
+  refreshGate(); loadBoard(); loadStats(); renderPeek();
 }
 function hideOvers() { $('#overLand').classList.add('hidden'); $('#overEnd').classList.add('hidden'); }
 
@@ -168,7 +143,7 @@ function onEnd(res) {
     $('#overEnd').classList.remove('hidden');
   }
   const fresh = unlockedSkins().filter(s => !before.includes(s));
-  if (fresh.length) toast(`New paint unlocked: ${RoadsterDrop.SKINS[fresh[0]].name}! Open the Garage.`);
+  if (fresh.length) toast(`New paint unlocked: ${SKINS[fresh[0]].name}! Open the Garage.`);
 }
 let lastRun = null;
 
@@ -208,30 +183,27 @@ function renderGarage() {
   for (const [id, rule] of SKIN_RULES) {
     const b = document.createElement('button'); b.className = 'skin'; b.type = 'button';
     const ok = un.includes(id); b.disabled = !ok; b.setAttribute('aria-pressed', id === skin);
-    const spr = RoadsterDrop.carSprite(id), cv = document.createElement('canvas'); cv.width = spr.width; cv.height = spr.height; cv.getContext('2d').drawImage(spr, 0, 0);
-    const n = document.createElement('b'); n.textContent = RoadsterDrop.SKINS[id].name;
+    const spr = carThumb(id), cv = document.createElement('canvas'); cv.width = spr.width; cv.height = spr.height; cv.getContext('2d').drawImage(spr, 0, 0);
+    const n = document.createElement('b'); n.textContent = SKINS[id].name;
     const s = document.createElement('small'); s.textContent = ok ? (id === skin ? 'Equipped' : 'Tap to equip') : 'Locked: ' + rule;
     b.append(cv, n, s);
-    b.addEventListener('click', () => { skin = id; store.set('skin', id); if (engine) engine.setSkin(id); renderGarage(); });
+    b.addEventListener('click', () => { skin = id; store.set('skin', id); if (engine) engine.setSkin(id); if (hero) hero.setSkin(id); renderGarage(); renderPeek(); });
     box.append(b);
   }
 }
-$$('[data-garage]').forEach(b => b.addEventListener('click', () => { renderGarage(); $('#dlgGarage').showModal(); }));
+$$('[data-garage]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); renderGarage(); $('#dlgGarage').showModal(); }));
+function renderPeek() {
+  const box = $('#garagePeek'); if (!box) return; box.textContent = ''; const un = unlockedSkins();
+  for (const [id, rule] of SKIN_RULES.slice(0, 8)) {
+    const f = document.createElement('figure'); if (!un.includes(id)) f.className = 'lock';
+    const spr = carThumb(id), cv = document.createElement('canvas'); cv.width = spr.width; cv.height = spr.height; cv.getContext('2d').drawImage(spr, 0, 0);
+    const c = document.createElement('figcaption'); c.textContent = un.includes(id) ? SKINS[id].name : rule;
+    f.append(cv, c); box.append(f);
+  }
+  const more = document.createElement('figure'); more.innerHTML = '<button class="btn ghost" style="width:100%;height:100%;min-height:70px">Open garage</button>';
+  more.querySelector('button').addEventListener('click', () => { renderGarage(); $('#dlgGarage').showModal(); }); box.append(more);
+}
 
-// ---------- donate ----------
-$('#addr').textContent = USDT_ADDRESS;
-let qrDone = false;
-$$('[data-donate]').forEach(b => b.addEventListener('click', e => {
-  e.preventDefault();
-  if (!qrDone && window.qrcode) { const q = qrcode(0, 'M'); q.addData(USDT_ADDRESS); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 5, margin: 0 }); qrDone = true; }
-  if (!window.qrcode) $('#qr').classList.add('hidden');
-  $('#dlgDonate').showModal();
-}));
-$('#copyAddr').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(USDT_ADDRESS); $('#copyAddr').textContent = 'Copied!'; }
-  catch (e) { const r = document.createRange(); r.selectNodeContents($('#addr')); getSelection().removeAllRanges(); getSelection().addRange(r); $('#copyAddr').textContent = 'Selected, press copy'; }
-  setTimeout(() => $('#copyAddr').textContent = 'Copy address', 1800);
-});
 $$('dialog').forEach(d => {
   d.querySelector('[data-close]').addEventListener('click', () => d.close());
   d.addEventListener('click', e => { if (e.target === d) d.close(); });
@@ -241,13 +213,13 @@ $$('dialog').forEach(d => {
 let shareBlob = null;
 function makeCard() {
   const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
-  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a3530'); g.addColorStop(1, '#121417'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0a0b14'); g.addColorStop(.6, '#2a1f45'); g.addColorStop(1, '#c4566a'); c.fillStyle = g; c.fillRect(0, 0, W, H);
   c.fillStyle = '#26292d'; c.fillRect(0, 900, W, 150); c.fillStyle = '#d9a52a'; c.fillRect(0, 908, W, 5); c.fillRect(0, 1036, W, 5);
   c.fillStyle = '#e9e9e9'; for (let x = 40; x < W; x += 300) c.fillRect(x, 968, 200, 7);
-  const spr = RoadsterDrop.carSprite(skin); c.save(); c.translate(W / 2, 880); c.scale(2.6, 2.6); c.drawImage(spr, -spr.width / 2, -spr.height + 12); c.restore();
-  c.fillStyle = '#eef3f6'; c.font = '900 64px Archivo,Inter,sans-serif'; c.fillText('ROADSTER', 80, 150); c.fillStyle = '#22d6f2'; c.fillText('DROP', 80 + c.measureText('ROADSTER').width + 8, 150);
+  const spr = carThumb(skin, 900, 450); c.drawImage(spr, (W - 900) / 2, 520);
+  c.fillStyle = '#eef3f6'; c.font = '900 60px Unbounded,Inter,sans-serif'; c.fillText('ROADSTER', 80, 150); c.fillStyle = '#22d6f2'; c.fillText('DROP', 80 + c.measureText('ROADSTER').width + 8, 150);
   c.fillStyle = '#9aa4ad'; c.font = '700 40px Inter,sans-serif'; c.fillText('I scored', 80, 300);
-  c.fillStyle = '#f3e14a'; c.font = '900 190px Archivo,Inter,sans-serif'; c.fillText(lastRun.score.toLocaleString(), 70, 480);
+  c.fillStyle = '#f3e14a'; c.font = '900 170px Unbounded,Inter,sans-serif'; c.fillText(lastRun.score.toLocaleString(), 70, 480);
   c.fillStyle = '#eef3f6'; c.font = '800 46px Inter,sans-serif';
   c.fillText(`Level ${lastRun.level}${lastRun.rank ? '  ·  #' + lastRun.rank + ' worldwide' : ''}`, 80, 570);
   c.fillStyle = '#9aa4ad'; c.font = '600 38px Inter,sans-serif'; c.fillText('Can you land it softer?', 80, 640);
@@ -272,6 +244,6 @@ $('#shareNative').addEventListener('click', async () => {
 });
 
 // ---------- boot ----------
-refreshGate(); loadBoard(); loadStats();
+refreshGate(); loadBoard(); loadStats(); renderPeek();
 if (location.hash === '#play' && store.get('unlocked', false)) showGame();
 }
