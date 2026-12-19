@@ -186,6 +186,8 @@ footer a:hover{color:var(--ink)}
 #gwrap{position:relative;height:100dvh;aspect-ratio:9/16;max-width:100vw;overflow:hidden}
 #gcv{display:block;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}
 #bgImg,#bgVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+/* desktop and other landscape screens: the game fills the whole window, HUD stays a compact panel */
+@media (min-aspect-ratio:1/1){#gwrap{aspect-ratio:auto;width:100vw;height:100dvh;max-width:none}.rd-hud{left:24px;right:auto;width:min(480px,calc(100vw - 48px))}#gwrap .rd-prompt{left:0;right:0;position:fixed;top:60%}}
 .rd-hud{position:absolute;left:5%;right:5%;top:max(14px,env(safe-area-inset-top));bottom:0;pointer-events:none}
 .rd-chip,.rd-panel{background:rgba(16,16,20,.88);border:1px solid rgba(255,255,255,.08);border-radius:8px}
 .rd-chip{display:flex;gap:14px;align-items:center;padding:8px 14px;font-weight:600;font-size:12.5px;margin-bottom:6px;color:#d9d9de}

@@ -96,7 +96,7 @@ function paintMaterial(skin) {
   if (k.glow) { m.emissive = new THREE.Color(k.glow); m.emissiveIntensity = .35; }
   return m;
 }
-function buildCar(skin) {
+export function buildCar(skin) {
   const root = new THREE.Group(), model = new THREE.Group(); root.add(model); model.position.y = -CAR_C;
   const paint = paintMaterial(skin);
   const body = new THREE.Mesh(new THREE.ExtrudeGeometry(profileShape(PROFILE), { depth: 1.72, bevelEnabled: true, bevelThickness: .14, bevelSize: .1, bevelSegments: 5, curveSegments: 28 }), paint);
@@ -135,6 +135,8 @@ function buildCar(skin) {
     const n = new THREE.Mesh(new THREE.CylinderGeometry(.16, .22, .22, 16), noz); n.position.set(nx, .2, 0); model.add(n);
     const f = new THREE.Mesh(new THREE.ConeGeometry(.2, 1.3, 16, 1, true), flameM); f.rotation.x = Math.PI; f.position.set(nx, -.5, 0); f.visible = false; model.add(f); flames.push(f);
   }
+  root.name = 'Car'; model.name = 'CarModel';
+  wheels.forEach((w, i) => w.name = 'Wheel_' + i); flames.forEach((f, i) => f.name = 'Flame_' + i);
   root.userData = { wheels, flames, paint };
   return root;
 }
@@ -241,7 +243,7 @@ export function create(canvas, hooks = {}) {
   }
   function buildStructure() {
     if (structure) { structure.traverse(o => { if (o.geometry) o.geometry.dispose(); }); scene.remove(structure); }
-    structure = new THREE.Group(); scene.add(structure);
+    structure = new THREE.Group(); structure.name = 'Structure'; scene.add(structure);
     // track path: lead-in, half loop, deck underside
     const P = [];
     for (let x = -12; x < 0; x += .5) P.push([x, .03, 0, 1]);
@@ -506,9 +508,9 @@ export function create(canvas, hooks = {}) {
     const p = st.phase;
     let tx = (p === 'drive' || p === 'ready') ? Math.min(st.x + 6, 2) : st.x;
     if (st.padX != null && (p === 'fly' || p === 'ended')) tx += Math.max(-3, Math.min(3, (st.padX - st.x) * .25));
-    const cy = Math.max(demo ? 10 : 14, Math.min(car.position.y, cfg.top + 1) * .55 + 6);
+    const cy = Math.max(demo ? 10 : (camera.aspect > 1 ? 13 : 14), Math.min(car.position.y, cfg.top + 1) * .55 + 6);
     camX += (tx - camX) * Math.min(1, dt * 3.5); camY += (cy - camY) * Math.min(1, dt * 2.5);
-    const aspect = camera.aspect, dist = demo ? (aspect > 1 ? 50 : 56) : (aspect > 1 ? 40 : 50);
+    const aspect = camera.aspect, dist = demo ? (aspect > 1 ? 50 : 56) : (aspect > 1 ? 46 : 50);
     const sx = shake ? (Math.random() - .5) * shake : 0, sy = shake ? (Math.random() - .5) * shake : 0;
     const wide = demo;
     camera.position.set(camX + 4 + sx, camY + (wide ? 2 : 5) + sy, dist); camera.lookAt(camX + 1, camY + (wide ? 1 : 1), 0);
@@ -541,5 +543,6 @@ export function create(canvas, hooks = {}) {
     setBg(on) { G.bg = on; scene.background = on ? null : skyTex; city.visible = stars.visible = ground.visible = !on; scene.fog = on ? null : new THREE.Fog('#2a1f45', 70, 190); },
     pause(v) { G.active = !v; if (v) running = false; else if (!running) { running = true; requestAnimationFrame(frame); } },
     peek() { return st; },
+    _parts() { return { scene, structure, road, pad, padEdges, R, DT }; },
   };
 }
