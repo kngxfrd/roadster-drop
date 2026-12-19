@@ -1,4 +1,4 @@
-// Roadster Drop site logic: unlock gate, leaderboard, game flow, garage, share card.
+// Roadster Drop site logic: leaderboard, game flow, garage, share card.
 import { create, SKINS, carThumb } from './game3d.js?v=20261212b';
 {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -25,40 +25,13 @@ const unlockedSkins = () => SKIN_RULES.filter(r => r[2](stats)).map(r => r[0]);
 let skin = store.get('skin', 'white');
 if (!unlockedSkins().includes(skin)) skin = 'white';
 
-// ---------- unlock gate ----------
-const POST_RE = [
-  /^https?:\/\/(www\.|m\.)?tiktok\.com\/@[\w.-]+\/(video|photo)\/\d+/i, /^https?:\/\/(vm|vt)\.tiktok\.com\/[\w-]+\/?/i,
-  /^https?:\/\/(www\.)?tiktok\.com\/t\/[\w-]+\/?/i, /^https?:\/\/(www\.)?instagram\.com\/(p|reel|reels|tv)\/[\w-]+/i,
-  /^https?:\/\/(www\.|mobile\.)?(x|twitter)\.com\/\w+\/status\/\d+/i, /^https?:\/\/(www\.|m\.)?(facebook\.com|fb\.watch)\/.+/i,
-  /^https?:\/\/(www\.)?(youtube\.com\/shorts\/|youtu\.be\/)[\w-]+/i, /^https?:\/\/(www\.)?snapchat\.com\/(spotlight|t)\/[\w-]+/i,
-];
+// ---------- hero best score ----------
 function refreshGate() {
-  const on = store.get('unlocked', false);
-  // once unlocked the hero's Play now is the only play button: drop the whole unlock section
-  $('#unlock').classList.toggle('hidden', on);
   const best = $('#heroBest');
   best.textContent = stats.best ? `Your best: ${stats.best.toLocaleString()} points, level ${stats.bestLevel}` : '';
-  best.classList.toggle('hidden', !on || !stats.best);
+  best.classList.toggle('hidden', !stats.best);
 }
-$('#unlockForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  let url = $('#postUrl').value.trim();
-  if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
-  const err = $('#unlockErr'); err.textContent = '';
-  if (!POST_RE.some(r => r.test(url))) { err.textContent = 'That doesn’t look like a post link. Copy the link from the post’s Share button and paste it here.'; return; }
-  const btn = e.submitter || $('#unlockForm button'); btn.disabled = true;
-  let r, j;
-  try {
-    r = await fetch('/api/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
-    j = await r.json().catch(() => ({}));
-  } catch (x) { err.textContent = 'Network error, check your connection and try again.'; btn.disabled = false; return; }
-  btn.disabled = false;
-  if (!r.ok || !j.ok) { err.textContent = j.error || 'Could not unlock, try again.'; return; }
-  // only a failed request is a network error; anything after this is the page's own problem
-  store.set('unlocked', true);
-  try { refreshGate(); showGame(); } catch (x) { console.error(x); location.reload(); }
-});
-for (const id of ['#heroPlay', '#navPlay']) $(id).addEventListener('click', e => { if (store.get('unlocked', false)) { e.preventDefault(); showGame(); } });
+for (const id of ['#heroPlay', '#navPlay']) $(id).addEventListener('click', e => { e.preventDefault(); showGame(); });
 
 // ---------- leaderboard ----------
 let period = 'all';
@@ -105,7 +78,6 @@ async function newRun() {
   engine.newRun();
 }
 function showGame() {
-  if (!store.get('unlocked', false)) { $('#postUrl').focus(); return; }
   $('#game').classList.remove('hidden'); document.body.style.overflow = 'hidden';
   if (hero) hero.pause(true);
   ensureEngine(); engine.pause(false); hideOvers(); newRun();
@@ -265,5 +237,5 @@ $('#shareNative').addEventListener('click', async () => {
 
 // ---------- boot ----------
 refreshGate(); loadBoard(); loadStats(); renderPeek();
-if (location.hash === '#play' && store.get('unlocked', false)) showGame();
+if (location.hash === '#play') showGame();
 }
