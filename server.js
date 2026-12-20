@@ -150,16 +150,6 @@ app.get('/api/leaderboard', async (req, res) => {
   } catch (e) { console.error(e); res.status(500).json([]); }
 });
 
-app.get('/api/stats', async (req, res) => {
-  try {
-    if (pool) {
-      const r = await pool.query('SELECT (SELECT count(*)::int FROM roadster_drop.scores) AS runs, (SELECT count(*)::int FROM roadster_drop.unlocks) AS players');
-      return res.json(r.rows[0]);
-    }
-    res.json({ runs: mem.scores.length, players: mem.unlocks });
-  } catch (e) { res.json({ runs: 0, players: 0 }); }
-});
-
 app.get('/healthz', (req, res) => res.send('ok'));
 // HTML and our own scripts must always be revalidated, otherwise a browser can pair a new page
 // with an old cached script after a deploy. Images and the vendored three.js can cache for a day.

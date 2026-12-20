@@ -55,9 +55,6 @@ async function loadBoard() {
 $$('.tab').forEach(t => t.addEventListener('click', () => {
   period = t.dataset.period; $$('.tab').forEach(x => x.setAttribute('aria-selected', x === t)); loadBoard();
 }));
-async function loadStats() {
-  try { const s = await (await fetch('/api/stats')).json(); $('#stPlayers').textContent = (s.players || 0).toLocaleString(); $('#stRuns').textContent = (s.runs || 0).toLocaleString(); } catch (e) {}
-}
 
 // ---------- hero: live 3D attract mode ----------
 let hero = null;
@@ -87,7 +84,7 @@ function showHome() {
   $('#game').classList.add('hidden'); document.body.style.overflow = '';
   if (engine) engine.pause(true);
   if (hero) { hero.setSkin(skin); hero.pause(false); }
-  refreshGate(); loadBoard(); loadStats(); renderPeek();
+  refreshGate(); loadBoard(); renderPeek();
 }
 function hideOvers() { $('#overLand').classList.add('hidden'); $('#overEnd').classList.add('hidden'); }
 
@@ -236,6 +233,6 @@ $('#shareNative').addEventListener('click', async () => {
 });
 
 // ---------- boot ----------
-refreshGate(); loadBoard(); loadStats(); renderPeek();
+refreshGate(); loadBoard(); renderPeek();
 if (location.hash === '#play') showGame();
 }
